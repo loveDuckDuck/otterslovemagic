@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valuta mazzo Commander</title>
+<meta name="description" content="Incolla la lista del tuo mazzo Commander: il simulatore gioca 4.000 partite e stima quanto è forte da 1 a 5."><meta name="theme-color" content="#0b0d0c" media="(prefers-color-scheme:dark)"><meta name="theme-color" content="#eef3ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M11 1.5 20.5 8.4 16.9 19.5H5.1L1.5 8.4Z' fill='%231d6b48'/%3E%3Cpath d='M11 7v8M7.5 11v4M14.5 11v4' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#eef3ef;--surface:#fff;--raised:#f3f6f4;--active:#e3eae5;--border:#e3e8e4;--rule:#edf0ee;--control:#c8d0ca;--text:#131614;--muted:#56605a;--accent:#1d6b48;--bar:#b9cfc2;--warning:#8a4b08;--primary:#1a1f1c;--primary-ink:#fff;--gc-ink:#fff;--gc-mana:#00695f;--gc-tutor:#8a5300;--gc-risorse:#0b5ea8;--gc-disturbo:#b3263a;--gc-combo:#7a3fb5;--gc-altro:#56605a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-tema=chiaro]){--ground:#0b0d0c;--surface:#141615;--raised:#1d201e;--active:#2a2f2c;--border:#262a28;--rule:#202422;--control:#454c48;--text:#f1f4f2;--muted:#a9b2ac;--accent:#5fbd8e;--bar:#36503f;--warning:#e5a93b;--primary:#f1f4f2;--primary-ink:#101211;--gc-ink:#101211;--gc-mana:#3ccfb8;--gc-tutor:#f0b040;--gc-risorse:#62b1f5;--gc-disturbo:#ff7a85;--gc-combo:#c79bf7;--gc-altro:#a9b2ac;color-scheme:dark}}
+:root[data-tema=scuro]{--ground:#0b0d0c;--surface:#141615;--raised:#1d201e;--active:#2a2f2c;--border:#262a28;--rule:#202422;--control:#454c48;--text:#f1f4f2;--muted:#a9b2ac;--accent:#5fbd8e;--bar:#36503f;--warning:#e5a93b;--primary:#f1f4f2;--primary-ink:#101211;--gc-ink:#101211;--gc-mana:#3ccfb8;--gc-tutor:#f0b040;--gc-risorse:#62b1f5;--gc-disturbo:#ff7a85;--gc-combo:#c79bf7;--gc-altro:#a9b2ac;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--text);font:14px/20px "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}img{display:block}a{color:inherit;text-underline-offset:3px}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.bar{height:48px;display:flex;align-items:center;gap:10px;padding:0 16px 0 20px}.bar svg{color:var(--accent);flex:none}.bar strong{font-weight:600;font-size:16px;white-space:nowrap}.bar .sp{flex:1}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:calc(100svh - 48px)}.app.vuota{grid-template-columns:minmax(0,1fr);padding-left:8px}
+.side{padding:8px 20px 24px;position:sticky;top:0;align-self:start}.sheet{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin:0 8px 8px 0;padding:24px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--control);background:var(--surface);font-weight:500;white-space:nowrap}.btn:hover{background:var(--raised)}.btn:active{transform:translateY(1px)}.btn.p{background:var(--primary);color:var(--primary-ink);border-color:transparent;height:40px;padding:0 18px}.btn:disabled{opacity:.6;cursor:default}.btn.g{border-color:transparent;background:none}
+.muted{color:var(--muted)}.warn{color:var(--warning)}.s12{font-size:12px;line-height:16px}
+/* ingresso */
+.in{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;max-width:1080px;margin:0 auto}.in h1{font-size:24px;line-height:1.2;font-weight:600;margin-bottom:6px}.in label{display:block;font-weight:500;margin:20px 0 8px}textarea{width:100%;height:max(300px,calc(100svh - 370px));padding:12px;border:1px solid var(--control);border-radius:6px;background:var(--surface);resize:vertical;font-size:14px;line-height:21px}textarea::placeholder{color:var(--muted)}
+.in aside h2{font-size:16px;font-weight:600;margin-bottom:10px}.in aside section+section{margin-top:28px}.in aside li{padding:6px 0}.in aside .btn{margin:0 6px 6px 0}.azioni{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}.capi{display:flex;gap:16px;flex-wrap:wrap}
+select,.cerca{height:32px;border:1px solid var(--control);border-radius:6px;background:var(--surface);padding:0 8px;max-width:100%}.cerca{width:190px;padding:0 10px}.err{margin-top:16px;padding:12px 14px;border:1px solid var(--warning);border-radius:8px;max-width:72ch}
+/* colonna del verdetto */
+.capo{display:flex;gap:8px;margin-bottom:16px}.capo button{border:0;background:none;padding:0;flex:1;min-width:0}.capo img{width:100%;aspect-ratio:488/680;border-radius:4.6%/3.3%;background:var(--active)}
+.voto{display:flex;align-items:baseline;gap:8px}.voto b{font-size:40px;line-height:44px;font-weight:500;letter-spacing:-.02em}.app .side h2{font-size:16px;font-weight:600;margin:2px 0 14px}
+/* da 1 a 5: la barra si riempie fino al voto, quindi con 5 arriva in fondo */
+.scala{position:relative;height:10px;border-radius:5px;background:var(--active);margin:4px 0 8px}.scala u{position:absolute;inset:0 auto 0 0;min-width:10px;border-radius:5px;background:var(--accent)}.scala s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ground)}
+.nums{position:relative;height:16px}.nums span{position:absolute;transform:translateX(-50%)}.nums span:first-child{transform:none}.nums span:last-child{transform:translateX(-100%)}.nums .q{color:var(--text);font-weight:600}
+.fatti{margin-top:18px}.fatti div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--border)}.fatti dt{color:var(--muted)}.fatti dd{font-weight:500;text-align:right;white-space:nowrap}.note{margin-top:12px}.note p+p{margin-top:8px}
+/* intestazione e schede */
+.tit{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}.tit h1{font-size:22px;line-height:28px;font-weight:600}.tabs{display:flex;gap:24px;border-bottom:1px solid var(--rule);margin-bottom:20px}.tabs button{position:relative;border:0;background:none;padding:10px 0;color:var(--muted)}.tabs button[aria-selected=true]{color:var(--text);font-weight:600}.tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:-8px;bottom:-1px;height:2px;background:var(--accent)}
+/* filtri */
+.quadro{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:24px 32px;margin-bottom:18px}.curva{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:112px}.curva button{border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:3px;text-align:center;min-width:0}.curva u{display:block;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px;text-decoration:none}.curva button:hover u{background:var(--accent)}.curva [aria-pressed=true] u{background:var(--accent)}.curva [aria-pressed=true] .mv{color:var(--text);font-weight:600}
+.riga{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.riga+.riga{margin-top:10px}.et{color:var(--muted);width:60px;flex:none}
+.chip{height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;gap:6px}.chip span{color:var(--muted)}.chip:hover{background:var(--raised)}.chip[aria-pressed=true]{background:var(--active);border-color:var(--text);font-weight:500}.chip[aria-pressed=true] span{color:var(--text)}
+.str{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:20px;position:sticky;top:0;background:var(--surface);z-index:4}.str label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}.str label select{color:var(--text)}.str .sp{flex:1}.seg{display:inline-flex;padding:2px;border-radius:8px;background:var(--active)}.seg button{height:28px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--muted)}.seg [aria-pressed=true]{background:var(--surface);color:var(--text);font-weight:500}
+.fil>summary{display:none;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border:1px solid var(--control);border-radius:6px;font-weight:500;cursor:pointer;list-style:none}.fil>summary::-webkit-details-marker{display:none}.fil>summary::after{content:"Apri";color:var(--accent)}.fil[open]>summary::after{content:"Chiudi"}.fil[open]>summary{margin-bottom:14px}
+/* combo nella vista del mazzo */
+.cbm{margin-bottom:22px}.cbt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.cbt .muted{font-weight:400}.cbl{display:grid;gap:6px}.cbr{display:flex;align-items:center;gap:14px;width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;background:none;text-align:left}.cbr:hover{background:var(--raised)}.cbr>span:last-child{min-width:0;display:grid}.cbr strong{font-weight:600}.mini{display:flex;flex:none}.mini img,.mini span{width:40px;aspect-ratio:488/680;border-radius:3px;background:var(--active)}.mini>*+*{margin-left:-14px}
+/* carte */
+.grp{margin-bottom:28px}.grp h3{font-size:16px;line-height:20px;font-weight:600;margin-bottom:10px}.grp h3 span{font-weight:400;color:var(--muted);font-size:14px}
+.im{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:16px;align-items:start}.k{position:relative;border:0;background:none;padding:0;width:100%;display:block;text-align:left}.k img,.k .no{width:100%;aspect-ratio:488/680;border-radius:4.6%/3.3%;background:var(--active)}.k .no{display:grid;place-items:center;padding:10px;text-align:center}.k em{position:absolute;font-style:normal;font-size:12px;line-height:20px;padding:0 7px;border-radius:4px;background:#131614;color:#fff}.k .x{right:6px;top:18%}.k .eu{left:6px;bottom:5%}
+.pile{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:24px 16px;align-items:start}.pile .grp{margin:0}.pila li{aspect-ratio:488/70;min-height:0;position:relative}.pila li:last-child{aspect-ratio:auto}.pila li:hover,.pila li:focus-within{z-index:3}.pila .k .x{top:4px;right:4px}.pila .k .gcc,.pila .k .eu{display:none}
+/* Game Changers: bordo e nome della categoria nello stesso colore */
+.gm{--gc:var(--gc-mana)}.gt{--gc:var(--gc-tutor)}.gr{--gc:var(--gc-risorse)}.gd{--gc:var(--gc-disturbo)}.gk{--gc:var(--gc-combo)}.ga{--gc:var(--gc-altro)}
+.k[class*=" g"] img,.k[class*=" g"] .no{outline:3px solid var(--gc)}.gct{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:13px;line-height:16px;font-weight:600;color:var(--gc)}.gct::before,.punto::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--gc);transform:rotate(45deg)}.im{row-gap:16px}.k .gcc{position:absolute;left:8%;top:54.6%;transform:translateY(-100%);max-width:84%;padding:1px 7px;border-radius:0 5px 0 0;background:var(--gc);color:var(--gc-ink);font-size:12px;line-height:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tag.gcn{background:none;padding:0;color:var(--gc);font-weight:600}.chip.punto{gap:8px}.chip.punto[aria-pressed=true]{border-color:var(--gc)}h3.punto{display:flex;align-items:center;gap:8px}
+.txt{columns:3 260px;column-gap:32px}.txt .grp{break-inside:avoid;margin-bottom:22px}.txt .grp.lungo{break-inside:auto}.txt h3{margin-bottom:4px}.r{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;border:0;background:none;padding:0 6px;margin:0 -6px;border-radius:4px;text-align:left;break-inside:avoid}.r:hover{background:var(--raised)}.r .q{width:18px;color:var(--muted);text-align:right;flex:none}.r .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r .e{color:var(--muted);flex:none}
+.pip{display:inline-flex;gap:2px;flex:none}.pip i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:600 11px/1 "IBM Plex Sans",system-ui,sans-serif;background:#d5d2cf;color:#131614}.pip .W{background:#f5efcf}.pip .U{background:#a9d3ec}.pip .B{background:#b9b0ac}.pip .R{background:#f0a78d}.pip .G{background:#9ccba8}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th{height:36px;padding:0 12px;text-align:left;font-weight:400;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}th button{border:0;background:none;padding:6px 0;color:inherit}th[aria-sort] button{color:var(--text);font-weight:600}td{padding:7px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}.d{text-align:right}td .lk{border:0;background:none;padding:0;text-align:left}td .lk:hover{text-decoration:underline}.tag{display:inline-block;font-size:12px;line-height:18px;padding:0 7px;border-radius:9px;background:var(--active);margin-left:8px}
+.vuoto{border:1px dashed var(--control);border-radius:6px;padding:28px;text-align:center;color:var(--muted)}
+/* analisi e combo */
+.vedi{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}.cb dl{margin-top:14px;display:grid;gap:8px}.cb dt{color:var(--muted);font-size:13px}.cb ol{margin:10px 0 0;padding-left:20px}.cb li{padding:3px 0}.cb .fonte{margin-top:10px;font-size:13px}.sotto{font-size:16px;font-weight:600;margin:12px 0 6px}
+.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--border);border-radius:8px;margin-bottom:28px}.kpi div{padding:16px}.kpi div+div{border-left:1px solid var(--border)}.kpi b{display:block;font-size:26px;line-height:32px;font-weight:400;margin-bottom:4px}.due{display:grid;grid-template-columns:1fr 1fr;gap:28px 32px}.due h2,.sh{font-size:16px;font-weight:600;margin-bottom:8px}.due li{padding:7px 0;border-top:1px solid var(--rule)}.due li:first-child{border-top:0}
+.cbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;align-items:start;margin-bottom:24px}.cb h2{font-size:16px;font-weight:600}.cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;max-width:520px}
+/* anteprima e dettaglio */
+#ant{position:fixed;z-index:20;width:240px;pointer-events:none;border-radius:11px;box-shadow:0 8px 28px rgb(0 0 0/.28)}dialog{border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);padding:24px;width:min(720px,calc(100vw - 32px));max-height:calc(100svh - 32px)}dialog::backdrop{background:rgb(0 0 0/.6)}.det{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px}.det>img{width:100%;aspect-ratio:488/680;border-radius:4.6%/3.3%;background:var(--active)}.det h2{font-size:18px;line-height:24px;font-weight:600}.det .fatti{margin:14px 0}.dn{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+footer{padding:4px 20px 20px;color:var(--muted);font-size:12px;line-height:18px}
+@media(max-width:1100px){.quadro{grid-template-columns:1fr}.curva{max-width:420px}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi div:nth-child(n+3){border-top:1px solid var(--border)}.kpi div:nth-child(odd){border-left:0}.kpi div:last-child{grid-column:1/-1}}
+@media(max-width:860px){.app,.app.vuota{grid-template-columns:minmax(0,1fr);padding:0}.sheet{margin:0;border-width:1px 0 0;border-radius:16px 16px 0 0;padding:20px 16px}.side{position:static;padding:4px 16px 20px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px}.capo{grid-row:1/3;margin:0}.side.due-capi{grid-template-columns:216px minmax(0,1fr)}.side .note,.side .fatti{grid-column:1/-1}.in{grid-template-columns:1fr;gap:28px}textarea{height:260px}.due,.cbs{grid-template-columns:1fr}.side .fatti{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;margin-top:8px}.bar{padding:0 12px 0 16px;gap:6px}.str{position:static}.chip,.btn,select,.cerca,.seg button{min-height:40px}.et{width:100%}.im{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.det{grid-template-columns:1fr}.det>img{max-width:240px;margin:auto}.r{min-height:40px}.pile{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.cerca{width:100%}textarea,select,.cerca{font-size:16px}.str{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.str>*{grid-column:1/-1}.str .sp{display:none}.str label{grid-column:auto;display:grid;gap:4px}.str label select{width:100%}.seg{display:flex}.seg button{flex:1;padding:0 4px}.fil>summary{display:flex}.dn{position:sticky;bottom:-24px;margin:14px -24px -24px;padding:12px 24px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}.dn .btn{flex:1}.det>img{max-width:200px}}
+@media(max-width:560px){.cbr{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.side.due-capi{grid-template-columns:minmax(0,1fr);row-gap:14px}.side.due-capi .capo{grid-row:auto;width:min(100%,224px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="bar"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1.5 20.5 8.4 16.9 19.5H5.1L1.5 8.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 7v8M7.5 11v4M14.500 11v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><strong>Valuta mazzo</strong><span class="sp"></span><button class="btn g" id="tema">Tema scuro</button><button class="btn" id="nuova" hidden>Cambia lista</button></div>
+<div class="app vuota" id="app"><aside class="side" id="side" hidden aria-label="Verdetto"></aside><main class="sheet"><div id="ris" hidden></div>
+<div class="in" id="in"><div><h1>Che bracket è il tuo mazzo?</h1><p class="muted">Incolla la lista: il simulatore gioca 4.000 partite e ti dice quanto è forte e perché.</p>
+<label for="t">Lista del mazzo</label><textarea id="t" spellcheck="false" aria-describedby="fmt" placeholder="1 Meren of Clan Nel Toth&#10;1 Sol Ring&#10;1 Viscera Seer"></textarea><p class="muted s12" id="fmt" style="margin-top:6px">Una carta per riga, nomi in inglese, 100 carte. Va bene il testo esportato da Moxfield, Archidekt o TopDeck.</p>
+<div id="scelta" class="capi" hidden><div><label for="c1">Comandante</label><select id="c1"></select></div><div><label for="c2">Secondo comandante</label><select id="c2"></select></div></div>
+<div class="azioni"><button class="btn p" id="via" disabled>Carico le carte</button><button class="btn g" id="torna" hidden>Torna al mazzo</button></div><div id="err" role="alert"></div></div>
+<aside><section><h2>Prova con un esempio</h2><div id="es"></div></section><section><h2>Cosa ottieni</h2><ul class="muted"><li>La forza da 1 a 5 e il bracket a cui appartiene</li><li>Il bracket minimo per le regole ufficiali</li><li>Le combo presenti e in che turno il mazzo chiude</li><li>Il mazzo da sfogliare, con filtri e solo testo</li></ul></section><section><h2>La tua lista resta qui</h2><p class="muted">Il calcolo avviene sul tuo telefono o computer: la lista non viene inviata a nessuno. Da internet arrivano solo i dati delle carte, le immagini e il carattere.</p></section></aside></div></main></div>
+<footer>Stima sperimentale, tarata sui voti di un solo giocatore. Dati, prezzi e immagini: <a href="https://scryfall.com">Scryfall</a>, 21/12/2026. Combo: <a href="https://commanderspellbook.com">Commander Spellbook</a>. Deck data provided by <a href="https://topdeck.gg">TopDeck.gg</a>. Carte © Wizards of the Coast; contenuto non ufficiale dei fan.</footer>
+<img id="ant" alt="" hidden><dialog id="dlg" aria-label="Dettaglio della carta"></dialog>
+<script type="text/plain" id="dati"></script>
+<script type="text/plain" id="testi"></script>
+<script type="text/plain" id="motore">// 0
+// Motore goldfish: gioca il mazzo da solo e misura quando chiude.
+                                                                                   
+
+const MAX_TURNS = 15;
+/** Quota di danno che passa da creature senza evasione: rappresenta i bloccanti avversari. */
+const GROUND = 0.6;
+const LIFE = 120, CMD_DAMAGE = 63;
+
+function rng(seed        ) {            // mulberry32: stesse partite a parità di seme
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+const bits = (m        ) => { let n = 0; while (m) { n += m & 1; m >>= 1; } return n; };
+
+/** Prova a pagare; restituisce il mana rimasto oppure null. Spende prima le fonti meno flessibili. */
+function pay(pool          , generic        , pips          )                  {
+  if (pool.length < generic + pips.length) return null;
+  const p = pool.slice().sort((a, b) => bits(a) - bits(b));
+  for (const pip of pips.slice().sort((a, b) => bits(a) - bits(b))) {
+    const i = p.findIndex(m => m & pip);
+    if (i < 0) return pips.length > 1 ? abbina(pool, generic, pips) : null;
+    p.splice(i, 1);
+  }
+  return p.slice(generic);
+}
+
+/** Abbinamento esatto tra fonti e simboli: serve quando la scelta più semplice spreca un colore (terre R/G, B/R e B per {B}{R}{G}). */
+function abbina(pool          , generic        , pips          )                  {
+  const p = pool.slice().sort((a, b) => bits(a) - bits(b)), di = new Array        (p.length).fill(-1);
+  const trova = (j        , visti           )          => { for (let i = 0; i < p.length; i++) if (p[i] & pips[j] && !visti[i]) { visti[i] = true; if (di[i] < 0 || trova(di[i], visti)) { di[i] = j; return true; } } return false; };
+  for (let j = 0; j < pips.length; j++) if (!trova(j, [])) return null;
+  return p.filter((_, i) => di[i] < 0).slice(generic);
+}
+
+const matches = (c      , f         ) => {
+  if (!f) return true;
+  const ty = c.types;
+  if (f === "~aim") return !!c.aim;
+  if (f.startsWith("non")) return !ty.includes(f.replace(/^non-?/, ""));
+  return f.split("|").some(w => { w = w.trim(); return ty.includes(w) || ty.includes("~changeling") && !/instant|sorcery|artifact|enchantment/.test(w) || w === "historic" && (ty.includes("artifact") || ty.includes("legendary")) || w === "red" && c.pips.some(p => p & 8) || w === "blue" && c.pips.some(p => p & 2); });
+};
+const isCreature = (c      ) => c.types.includes("creature");
+const isPermanent = (c      ) => !c.types.includes("instant") && !c.types.includes("sorcery");
+
+/** Valore di una carta quando non c'è una combo da completare. */
+function value(c      , turn        )         {
+  let v = 0;
+  if (c.mana && !c.mana.once) v += turn <= 4 ? 9 - c.cmc : 2;
+  for (const e of c.effects) {
+    const rep = e.on === "cast" ? 1 : e.on === "onDeath" ? (e.self ? 0.5 : 1) : e.self ? 1.2 : 2.2;
+    v += rep * ((e.lands ?? 0) * (turn <= 5 ? 4 : 0.5) + (e.draw ?? 0) * 1.6 + (e.treasure ?? 0) * 1.5 + (e.tokens === -1 ? 5 : (e.tokens ?? 0) * (e.power === -1 ? 5 : e.power ?? 1) * 0.8) + (e.drain === -1 ? 6 : (e.drain ?? 0) * 0.5) + (e.counters ?? 0) * 3 + (e.pump === -1 ? 7 : e.pump ?? 0) + (e.mana ?? 0) * 1.5 + (e.cheat ? 4 : 0) + (e.raise ? 3 : 0) + (e.drawSac ? 5 : 0) + (e.loot ?? 0) * 0.8 + (e.botta ? 8 : 0) + (e.spinta ? 2 : 0) + (e.ruota ? 5 : 0) + (e.en ?? 0) * 0.6 + (e.copia ? 5 : 0) + (e.veleno ? 6 : 0) + (e.tutor ? 4 : 0) + (e.mill ?? 0) * 0.2 + (e.kill ?? 0) * 2 + (e.gain ?? 0) * 0.12 + (e.echo ?? 0) * 1.5 + (e.grow === -1 ? 4 : (e.grow ?? 0) * 0.9) + (e.prolif ?? 0) * 1.2 + (e.omill ?? 0) * 0.35 + (e.dbl ? 7 : 0) + (e.raiseAll ? 6 : 0) + (e.hulk ? 8 : 0) + (e.untapC ? 3 : e.untap1 ? 1.5 : 0) + (e.per && e.draw ? 4 : 0) + (e.per && e.tokens ? 3 : 0) + (e.blink ? 2 : 0) + (e.again ?? 0) * 7);
+  }
+  if (isCreature(c) && !c.effimera) v += c.power * (c.evasive ? 0.9 : 0.6);
+  v += (c.equipHaste ? 1.5 : 0) + (c.equipEva ? 2.5 : 0) + (c.shield ? 0.8 : 0) + (c.teamEva ? 4 : 0) + (c.ctrX ? 4 : 0) + (c.ctrP ? 2 : 0) + (c.vamp ? 2 : 0) + (c.mindcrank ? 1.5 : 0) + (c.infect ? c.power * 2.5 : 0) + (c.winIf ? 4 : 0) + (c.approach ? 10 : 0) + (c.landYard ? 2.5 : 0) + (c.landTop ? 2 : 0) + (c.undyingAll ? 7 : 0) + (c.curiosa ? 6 : 0) + (c.catena !== undefined ? 6 : 0) + (c.enX ? 4 : 0) + (c.enP ? 2 : 0) + (c.gratis ? 7 : 0) + (c.dorkPlus ? 4 : 0) + (c.blitz ? 8 : 0) + (c.tithe && !c.effects.length ? 3 : 0) + (c.abLess ? 2 : 0) + (c.plusDmg ? 4 : 0) + (c.stormAll ? 4 : 0);
+  v += (c.anthem ?? 0) * 3 + (c.reduce?.amount ?? 0) * 3 + (c.equip ?? 0) * 0.7 + (c.extraLand ?? 0) * 2 + (c.tutor ? 5 : 0) + (c.stax ? 1.5 : 0) + (c.sac ? 1 : 0) + (c.anthemCount !== undefined ? 6 : 0) + ((c.double ?? 1) - 1) * 6 + (c.strike ? 7 : 0) + (c.extraCombat ? 6 : 0) + (c.teamHaste ? 2 : 0) + (c.untap === "all" ? 9 : c.untap && c.untap !== "self" ? 5 : 0) + (c.untapEnd ? 4 : 0) + (c.flashAll !== undefined ? 1.5 : 0) + (c.board ? 1 : 0) + (c.quickTap ? 2 : 0) + (c.clone !== undefined ? turn >= 3 ? 4 : 0.5 : 0) + (c.tokX ? 6 : 0) + (c.treX ? 2 : 0) + (c.twice ? 4 : 0) + (c.copier ? 5 : 0);
+  return v || 0.2;          // ciò che il modello non capisce si gioca comunque, se avanza mana
+}
+
+/** Il tavolo visto da un giocatore. Senza tavolo si gioca in solitaria (goldfish). */
+                        
+                                                                                                       
+                                                                                                                      
+                                                                                                
+                                                                                                                             
+                                                                                                          
+                                                                                                                 
+ 
+/** Somma dei vincoli: contano il più severo di ogni tipo e la somma dei costi (al massimo 3). */
+function sumTax(l       )      {
+  const o      = {};
+  for (const x of l) {
+    if (x.spells) { o.noncreature = o.spells ? o.noncreature && !!x.noncreature : !!x.noncreature; o.spells = 1; }
+    for (const k of ["rocks", "dorks", "search", "commander", "draw", "grave"]         ) if (x[k]) o[k] = true;
+    if (x.cost) o.cost = Math.min(3, (o.cost ?? 0) + (x.noncreature ? 0.7 : 1) * x.cost);
+    if (x.lands) o.lands = Math.min(o.lands ?? 1, x.lands);
+    if (x.attack) o.attack = Math.max(0.3, (o.attack ?? 1) * x.attack);
+  }
+  if (o.cost) o.cost = Math.round(o.cost);
+  return o;
+}
+                                                                                                                                                                                         
+
+function seat(deck      , rand              , table        , log                      ) {
+  const { commander, combos } = deck;
+  const inCombo = new Set(combos.flatMap(k => k.cards));
+  let lib         = [], hand         = [];
+  const shuffle = () => { lib = deck.cards.slice(); for (let i = lib.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [lib[i], lib[j]] = [lib[j], lib[i]]; } hand = lib.splice(-7); };
+  // Mulligan: il primo è gratuito, poi si scarta una carta in fondo per volta (massimo due)
+  for (let m = 0; ; m++) {
+    shuffle();
+    const lands = hand.filter(c => c.land).length, early = hand.filter(c => !c.land && c.mana && c.cmc <= 2).length;
+    if (m >= 3 || lands >= 2 && lands + early >= 3 && lands <= 5) {
+      for (let k = 1; k < m; k++) { hand.sort((a, b) => (a.land ? 3 : value(a, 1) - a.cmc) - (b.land ? 3 : value(b, 1) - b.cmc)); lib.unshift(hand.shift() ); }
+      break;
+    }
+  }
+  if (deck.partner) hand.push(deck.partner);     // sempre disponibile, come in zona di comando
+  const field         = [], lands                                = [];
+  const grave = new Set        (), yard         = [];
+  const bury = (c      ) => { grave.add(c.oid); yard.push(c); };
+  let life = 40, tokTap = 0;             // punti vita da spendere e pedine già tappate per un costo
+  const tokTipi = new Set        ();     // tipi delle pedine create finora
+  let ctr = 0;                           // segnalini sulle proprie creature, spendibili da Tayam
+  let extraLands = 0;                    // terre cercate nel mazzo: danno mana di ogni colore del mazzo
+  let treasure = 0, dmg = 0, cmdDmg = 0, tokens = 0, tokPow = 0, freshTok = 0, freshPow = 0, team = 0, pump = 0;
+  let cmdIn = false, commanderTurn = MAX_TURNS + 1, pool           = [], landsPlayed = 0, readyTurns = 0, manaT4 = 0, seen = 0, drawn = 0;
+  let engineSince = 0, cmdTax = 0;
+  const mult = () => field.reduce((m, p) => m * (p.c.double ?? 1), 1);
+  let vinto = false, omil = 0, visti = 0, forte = false, cimaUsata = false;     // vittoria alternativa, carte macinate a ciascun avversario, Approach lanciati, doppio attacco del turno
+  const proprio = new Map              ();      // a quale permanente appartiene un effetto che lo fa crescere
+  let danniT = 0, spinta = 0;            // danni non da combattimento e forza temporanea del comandante, nel turno
+  const hurt = (x        ) => { danniT += x; const n = (x + field.reduce((s, p) => s + (p.c.plusDmg ?? 0), 0) * (x >= 3 ? 3 : 1)) * mult(); if (table) table.drain(n); else dmg += n; if (field.some(p => p.c.mindcrank)) macina(n / 3); if (field.some(p => p.c.vamp)) guadagna(n); };
+  const macina = (n        ) => { omil += n; if (!table && omil >= 88) vinto = true; };
+  let vitaDepth = 0;
+  function guadagna(n        ) {
+    life += n; if (vitaDepth >= 3 || n <= 0) return; vitaDepth++;
+    for (const { e } of [...triggers("onLife")]) { if (e.echo) hurt(n * e.echo); if (Object.keys(e).some(k => !["on", "echo", "filter"].includes(k))) resolve(e); }
+    vitaDepth--;
+  }
+  const segn = (n        ) => (n + field.reduce((s, p) => s + (p.c.ctrP ?? 0), 0)) * Math.min(4, field.reduce((m, p) => m * (p.c.ctrX ?? 1), 1));
+  /** Un equipaggiamento conta solo dopo averlo assegnato. */
+  const artefatti = () => field.filter(p => p.c.types.includes("artifact")).length + treasure;
+  const base = (p      ) => { switch (p.c.powPer) { case "creature": return creatures(); case "artifact": return artefatti(); case "land": return lands.length + extraLands; case "hand": return hand.length; default: return p.c.power; } };
+  const forzaDi = (p      ) => Math.max(0, base(p) + (p.plus ?? 0) + team + (p.c === commander ? spinta : 0));
+  const attivo = (p      ) => p.c.equipCost === undefined || !!p.on;
+  const cmdMask = [commander, ...deck.cards].reduce((m, c) => c.land ? m : c.pips.reduce((a, b) => a | b, m), 0) || 31;
+  const creatures = () => tokens + freshTok + field.filter(p => isCreature(p.c)).length;
+
+  let castsT = 0, drewT = 0, quick = false, temp = 0, bonus = 0;        // nel turno: magie lanciate, carte pescate, rapidità a tutti, pedine temporanee, turni extra
+  let L      = {}, casts = 0, drew = 0;
+  const draw = (k        , turno = false) => { let n = turno ? k : Math.min(20, k * Math.min(4, field.reduce((m, p) => m * (p.c.drawX ?? 1), 1))); if (L.draw) { n = Math.max(0, Math.min(n, 1 - drew)); drew += n; } for (; n > 0 && lib.length; n--) { hand.push(lib.pop() ); drawn++; drewT++; } };
+  /** Un'altra carta fa scattare due volte questo innesco? */
+  const doubled = (on              , c      ) => field.some(q => { const w = q.c.twice; if (!w || q.c === c) return false;
+    return w === "all" || (w === "enter" ? on === "cast" && isPermanent(c) || on === "onCreature" : w === "cast" ? on === "onCast" : w === "attack" ? on === "onAttack" : w === "death" ? on === "onDeath" : isCreature(c) && on !== "turn" && (w === "small" ? c.power <= 2 : w === "kin" ? c.types.slice(c.types.indexOf("creature") + 1).some(t => commander.types.slice(commander.types.indexOf("creature") + 1).includes(t)) : matches(c, w))); });
+  const triggers = function* (on              ) {
+    for (const p of field) for (const e of p.c.effects) if (e.on === on) { yield { e, p }; if (doubled(on, p.c)) yield { e, p }; }
+    if (!cmdIn && commander.commandZone) for (const e of commander.effects) if (e.on === on) yield { e, p: null                };
+  };
+  let depth = 0;
+  function creatureEnters(n        , who       ) {
+    if (depth > 2 || n <= 0) return;
+    depth++;
+    for (const { e, p } of [...triggers("onCreature")]) if (!(e.nontoken && !who) && !(e.forza && (who ? who.power : freshTok ? freshPow / freshTok : 0) < e.forza) && (!who || p?.c !== who) && (!e.filter || (who ? matches(who, e.filter) : matches(commander, e.filter)))) resolve(e, Math.min(n, 12), e.una ? who : undefined);
+    depth--;
+  }
+  let chain = 0;          // carte giocate gratis in cascata nello stesso turno
+  const victim = () => field.filter(p => isCreature(p.c) && p.c !== commander && !inCombo.has(p.c.oid)).sort((a, b) => value(a.c, 9) - value(b.c, 9))[0];
+  /** Gioca gratis una carta, dal mazzo o dalla mano. */
+  function freely(c      ) {
+    chain++; log?.(`  gratis: ${c.name}`);
+    if (isPermanent(c)) enter(c); else { bury(c); for (const e of c.effects) if (e.on === "cast") resolve(e); if (c.tutor && !c.tutor.x) tutor(c.tutor); }
+  }
+  function cheat(k                              , src       ) {
+    if (chain >= 6) return;
+    const ok = (c      ) => !c.land && (!k.what || k.what.split("|").some(w => c.types.includes(w)));
+    if (k.from === "hand") { const c = hand.filter(c => ok(c) && isPermanent(c)).sort((a, b) => b.cmc - a.cmc)[0]; if (c) { hand.splice(hand.indexOf(c), 1); freely(c); } return; }
+    if (k.from === "cascade") { const i = lib.findLastIndex(c => ok(c) && c.cmc < (src?.cmc ?? 4)); if (i >= 0) freely(lib.splice(i, 1)[0]); return; }
+    const top = lib.splice(-k.n), best = top.filter(ok).sort((a, b) => (inCombo.has(b.oid) ? 30 : 0) + value(b, turn) - (inCombo.has(a.oid) ? 30 : 0) - value(a, turn))[0];
+    lib.unshift(...top.filter(c => c !== best)); if (best) freely(best);
+  }
+  let ultimo              = null;        // ultima creatura sacrificata per un costo
+  function raise(k                              , src       ) {
+    if (L.grave) return;
+    const c = yard.filter(c => !(k.esilia && c === src) && (k.any ? isPermanent(c) && !c.types.includes("land") : isCreature(c)) && c.cmc <= k.max).sort((a, b) => (inCombo.has(b.oid) ? 30 : 0) + value(b, turn) - (inCombo.has(a.oid) ? 30 : 0) - value(a, turn))[0];
+    if (k.esilia && src) { const i = yard.indexOf(src); if (i >= 0) { yard.splice(i, 1); if (!yard.some(y => y.oid === src.oid)) grave.delete(src.oid); } }
+    if (!c) return; yard.splice(yard.indexOf(c), 1); if (!yard.some(y => y.oid === c.oid)) grave.delete(c.oid); log?.(`  dal cimitero: ${c.name}`); enter(c);
+  }
+  /** Un effetto può scatenarne altri: oltre venti livelli è un ciclo, e i cicli li gestiscono le combo. */
+  let annidati = 0;
+  function resolve(e        , times = 1, src       ) { if (annidati >= 20) return; annidati++; try { applica(e, times, src); } finally { annidati--; } }
+  let energia = 0, veleno = false;
+  /** Carte pescate da una ruota: al tavolo qualcuno ha di solito almeno cinque carte in mano. */
+  const inMano = (src       ) => hand.filter(c => c !== deck.partner && c !== src).length;
+  const carteRuota = (r                              , src       ) => Math.max(0, Math.min(12, r.pari ? (r.pari === "tavolo" ? Math.max(5, inMano(src)) : inMano(src)) + r.n : r.n));
+  /** Guadagno di una ruota: le carte rimaste in mano valgono un po' meno di quelle nuove, i pezzi di combo di più. */
+  const resaRuota = (r                              , src       ) => carteRuota(r, src) - hand.filter(c => c !== deck.partner && c !== src).reduce((t, c) => t + (inCombo.has(c.oid) ? 1.5 : 0.75), 0);
+  const usati = new Set        ();        // effetti "una volta per turno" già scattati
+  function scarta(n        ) { for (let i = 0; i < n && hand.length; i++) { const c = hand.filter(c => !inCombo.has(c.oid) && c !== deck.partner).sort((a, b) => (a.land ? 2.5 : value(a, turn)) - (b.land ? 2.5 : value(b, turn)))[0]; if (!c) break; hand.splice(hand.indexOf(c), 1); bury(c); } }
+  function applica(e        , times = 1, src       ) {
+    if (e.una) { if (usati.has(e)) return; usati.add(e); times = 1; }
+    if (e.spinta) { const p = field.find(q => q.c === commander); if (p) spinta += e.spinta === -1 ? forzaDi(p) : e.spinta; }
+    if (e.botta) { const p = proprio.get(e); if (p) { hurt(forzaDi(p) * 3); const cu = field.filter(q => q.c.curiosa).length; if (cu) draw(cu * 3); } }          // Curiosity pesca per ogni avversario colpito
+    if (e.en) energia = Math.min(99, energia + Math.min(12, e.en * times) * field.reduce((m, p) => m * (p.c.enX ?? 1), 1) + field.reduce((s, p) => s + (p.c.enP ?? 0), 0));
+    if (e.veleno) veleno = true;
+    if (e.copia) {            // copia temporanea: rifà gli effetti d'ingresso e attacca
+      const arr = (c      ) => value({ ...c, power: 0, mana: undefined, effects: c.effects.filter(x => x.on === "cast") }, turn), b = field.filter(p => p.c !== commander && p.c.effects.some(x => x.on === "cast")).sort((a, b) => arr(b.c) - arr(a.c))[0];
+      if (b) for (const x of b.c.effects) if (x.on === "cast" && !x.copia) { resolve(x, 1, b.c); if (doubled("cast", b.c)) resolve(x, 1, b.c); }
+      tokens++; tokPow += e.copia; temp++; creatureEnters(1);
+    }
+    if (e.ruota && (e.on === "cast" && !(src && isPermanent(src)) || resaRuota(e.ruota) >= 1.5)) {
+      const r = e.ruota, n = carteRuota(r), via = hand.filter(c => c !== deck.partner); hand = hand.filter(c => c === deck.partner);
+      if (r.via === "cimitero") via.forEach(bury);
+      else if (r.via === "mazzo") {
+        const torna = r.anche ? yard.filter(c => c !== src) : []; lib.push(...via, ...torna);
+        if (r.anche) { const resta = yard.filter(c => c === src).slice(0, 1); yard.length = 0; yard.push(...resta); grave.clear(); for (const c of resta) grave.add(c.oid); }
+        for (let i = lib.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [lib[i], lib[j]] = [lib[j], lib[i]]; }
+      }
+      log?.(`  cambia la mano: via ${via.length}, pesca ${n}`); draw(n);
+      const q = field.reduce((t, p) => t + (p.c.punge ?? 0), 0); if (r.tutti && q) hurt((r.pari === "mano" ? Math.max(3, n) : n) * 3 * q);          // pescano anche gli avversari
+    }
+    if (e.loot) { const n = Math.min(12, e.loot * times); draw(n); scarta(n); }
+    if (e.k && e.cost === undefined) { let n = 0; while (n < Math.min(times, 6) && paga(e.k, null, true, rende(e))) n++; if (!n) return; times = n; }      // innesco facoltativo a pagamento
+    if (e.per) times *= Math.max(0, e.per === "creature" ? creatures() : e.per === "land" ? lands.length + extraLands : e.per === "artifact" ? field.filter(p => p.c.types.includes("artifact")).length + treasure : Math.max(0, ...field.map(p => isCreature(p.c) ? p.c.power + (p.plus ?? 0) : 0)));
+    if (e.gain) guadagna(e.gain * Math.min(times, 12));
+    if (e.omill) macina(e.omill * times);
+    if (e.dbl) forte = true;
+    if (e.untapC || e.untap1) ristappa(!e.untapC);
+    if (e.prolif) for (let i = 0; i < Math.min(times, 4); i++) { if (team) team++; for (const p of field) if (p.plus) p.plus++; ctr = Math.min(30, ctr + field.filter(p => p.plus || p.counters).length); }
+    if (e.grow) { const p = proprio.get(e) ?? field.filter(q => isCreature(q.c)).sort((a, b) => Number(b.c === commander) - Number(a.c === commander) || b.c.power - a.c.power)[0]; if (p && field.includes(p)) p.plus = Math.min(200, e.grow === -1 ? ((p.plus ?? 0) || (p.c.ctrIn ?? 1)) * 2 : (p.plus ?? 0) + segn(e.grow) * Math.min(times, 12)); }
+    if (e.draw) draw(Math.min(e.draw * times, 12));
+    if (e.mana) for (let i = 0; i < e.mana * times; i++) pool.push(cmdMask);
+    if (e.mill) for (let i = 0; i < e.mill * times && lib.length > 1; i++) bury(lib.shift() );
+    if (e.cheat) for (let i = 0; i < Math.min(times, 4); i++) cheat(e.cheat, src);
+    if (e.raise) for (let i = 0; i < Math.min(times, 3); i++) raise(e.raise, src);
+    if (e.drawSac && ultimo) { draw(Math.min(12, ultimo.power)); scarta(e.drawSac); }
+    if (e.tutor) { let max = e.tutor.max; if (max === -1) max = ultimo ? ultimo.cmc + 1 : turn + 1; tutor({ ...e.tutor, max }); }
+    if (e.raiseAll && !L.grave) {
+      const l = yard.filter(isCreature).slice(-12);
+      if (e.sacAll) { for (const p of field.filter(p => isCreature(p.c) && p.c !== src)) if (p.blitz) muore(p); else drop(p); tokens = freshTok = tokPow = freshPow = 0; if (table) table.sweep(-9); }
+      for (const c of l) { const i = yard.indexOf(c); if (i < 0) continue; yard.splice(i, 1); if (!yard.some(y => y.oid === c.oid)) grave.delete(c.oid); enter(c); }
+    }
+    if (e.hulk && !L.search) { let resto = e.hulk; for (let i = 0; i < 4; i++) { const c = lib.filter(c => isCreature(c) && c.cmc <= resto).sort((a, b) => value(b, turn) - value(a, turn))[0]; if (!c) break; lib.splice(lib.indexOf(c), 1); resto -= c.cmc; log?.(`  dal mazzo: ${c.name}`); enter(c); } }
+    if (e.kill && table) for (let i = 0; i < Math.min(3, e.kill); i++) table.remove();
+    if (e.again) bonus += e.again;
+    if (e.blink) { const b = field.filter(p => p.c !== src && p.c.effects.some(x => x.on === "cast" && !x.blink) && !p.c.tutor).sort((a, b) => value(b.c, turn) - value(a.c, turn))[0]; if (b) for (const x of b.c.effects) if (x.on === "cast" && !x.blink) resolve(x, 1, b.c); }
+    if (e.treasure) treasure += e.treasure * times * tokX() + treX();
+    if (e.lands) for (let i = 0; i < e.lands * times; i++) { extraLands++; landEnters(); }
+    if (e.counters) team += segn(e.counters) * Math.min(times, 4);
+    if (e.pump) pump += e.pump === -1 ? creatures() : e.pump;
+    if (e.drain) hurt((e.drain === -1 ? creatures() * 3 : e.drain) * times);
+    if (e.tokens) { const n = Math.min(200, (e.tokens === -1 ? Math.max(1, creatures()) : e.tokens) * times * tokX()); freshTok += n; freshPow += n * (e.power === -1 ? artefatti() + 1 : e.power ?? 1); for (const w of e.tt?.split("|") ?? []) tokTipi.add(w); creatureEnters(n); }
+  }
+  const tokX = () => Math.min(8, field.reduce((m, p) => m * (p.c.tokX ?? 1), 1)), treX = () => field.reduce((m, p) => m + (p.c.treX ?? 0), 0);
+  const copier = () => field.some(p => p.c.copier);
+  const ritAmt = (c      ) => c.ritual .per === "creature" ? Math.min(20, creatures()) : c.ritual .per === "hand" ? hand.length - 1 : c.ritual .per === "land" ? lands.length : c.ritual .per === "rock" ? field.reduce((s, p) => s + (p.used ? resa(p) : 0), 0) : c.ritual .amount;
+  function landEnters() { if (depth < 2) { depth++; for (const { e } of [...triggers("onLand")]) resolve(e); depth--; } }
+
+  const discount = (c      ) => field.reduce((t, p) => t + (p.c.reduce && !p.c.gratis && matches(c, p.c.reduce.filter) && !(p.c.reduce.forza && c.power < p.c.reduce.forza) ? (p.c.reduce.per === "forti" ? field.filter(q => isCreature(q.c) && forzaDi(q) >= 4).length : p.c.reduce.per === "segnalini" ? p.plus ?? 0 : p.c.reduce.per === "artefatti" ? artefatti() : p.c.reduce.amount) : 0), 0);
+  /** Sconto che la carta fa a se stessa: affinità, convocare, scavare, "costa meno per ogni...". */
+  const sconto = (c      ) => { const l = c.less; if (!l) return 0;
+    switch (l.per) {
+      case "creature": return l.n * Math.max(0, creatures() - field.filter(p => isCreature(p.c) && (p.used || p.tapped)).length);
+      case "table": return l.n * (creatures() + Math.min(9, turn * 1.5 | 0));
+      case "artifact": return l.n * (field.filter(p => p.c.types.includes("artifact")).length + treasure);
+      case "grave": return l.n * Math.max(0, yard.length - 1);
+      case "danno": return danniT / 3;
+      case "power": return Math.max(0, ...field.map(p => isCreature(p.c) ? p.c.power + (p.plus ?? 0) + team : 0));
+      case "big": return field.some(p => isCreature(p.c) && p.c.power + (p.plus ?? 0) + team >= 4) ? l.n : 0;
+      default: return turn >= 4 ? l.n : 0;
+    } };
+  /** Con Henzie in campo la creatura si gioca con blitz: costa meno, attacca subito, muore a fine turno e fa pescare. */
+  const puoBlitz = (c      ) => c.cmc >= 4 && isCreature(c) && c !== commander && cmdIn && field.some(p => p.c.blitz) && !c.mana && !c.undyingAll && !c.extraLand && !c.reduce && c.anthem === undefined && !c.sac
+    && !c.effects.some(e => e.on === "turn" && !e.k?.self || e.on === "onCast" || e.on === "onCreature" || e.on === "onLand");
+  let conBlitz              = null;
+  /** Il blitz si sceglie se la creatura rende morendo, se poi torna, oppure se a prezzo pieno non si può pagare. */
+  const inBlitz = (c      ) => puoBlitz(c) && (c.effects.some(e => e.on === "onDeath" && e.self) || field.some(p => p.c.undyingAll) || field.some(p => p.c.effects.some(e => e.k?.sac && e.draw)) || hand.some(h => h.effects.some(e => e.raiseAll || e.raise)) || pool.length + treasure < Math.max(0, c.cmc - discount(c)) + (L.cost ?? 0));
+  /** Rooftop Storm e simili: le creature di quel tipo non costano mana. */
+  const regalo = (c      ) => isCreature(c) && field.some(p => p.c.gratis && matches(c, p.c.gratis));
+  /** Rievocare: se a prezzo pieno non si può pagare, la creatura si lancia a meno e muore subito. */
+  const usaAlt = (c      ) => !!c.alt && !regalo(c) && pool.length + treasure < Math.max(c.pips.length, c.cmc - discount(c)) + (L.cost ?? 0);
+  let conAlt              = null, fuga = false;          // fuga: i titani tornano dal cimitero esiliando cinque carte, e restano
+  const simboli = (c      ) => regalo(c) ? [] : usaAlt(c) ? c.alt .pips : c.pips;
+  const generic = (c      ) => regalo(c) ? (c === commander ? cmdTax : 0) + (L.cost ?? 0) : usaAlt(c) ? Math.max(0, c.alt .cmc - c.alt .pips.length - discount(c)) + (L.cost ?? 0) : Math.max(0, c.cmc - c.pips.length - discount(c) - sconto(c) - (inBlitz(c) ? cmdTax / 2 + 1 : 0)) + (c === commander ? cmdTax : 0) + (L.cost ?? 0) + (c.extraCost ?? 0) + (c.x ? (c.tutor?.x ? 2 : 3 * c.x) : 0);
+  const tryPay = (c      , extra = 0)          => {
+    const bz = inBlitz(c), al = usaAlt(c), g = generic(c) + extra;
+    const pp = simboli(c); let r = pay(pool, g, pp);
+    if (!r && treasure > 0) { const add = Math.min(treasure, g + pp.length); r = pay([...pool, ...Array(add).fill(31)], g, pp); if (r) { const left = r.filter(m => m === 31).length, had = pool.filter(m => m === 31).length; const back = Math.max(0, Math.min(add, left - had)); treasure -= add - back; r = r.slice(0, r.length - back); } }
+    if (!r) return false;
+    pool = r; if (bz) conBlitz = c; conAlt = al ? c : null; return true;
+  };
+  /** La creatura può tappare adesso? */
+  const pronta = (p      ) => !isCreature(p.c) || !p.sick || !!p.c.haste || field.some(q => q.c.quickTap || q.c.teamHaste) || p.c === commander && field.some(q => q.c.equipHaste && attivo(q));
+  /** Quanto mana darebbe tappando ora questa fonte. */
+  function resa(p      )         {
+    const m = p.c.mana; if (!m || m.once || m.key !== undefined) return 0;
+    if (m.copia) return Math.max(0, ...field.filter(q => q !== p && isCreature(q.c) && q.c.mana && !q.c.mana.copia).map(resa));
+    if (m.parley) return 3 + 0.8 * field.reduce((t, q) => t + (q.c.tithe ?? 0), 0);
+    return m.perCreature ? Math.max(1, Math.min(12, m.tipo ? field.filter(q => isCreature(q.c) && matches(q.c, m.tipo)).length + (tokTipi.has(m.tipo) ? tokens + freshTok : 0) : creatures())) : m.grant ? Math.min(12, tokens + field.filter(q => isCreature(q.c) && !q.c.mana && pronta(q)).length + (isCreature(p.c) ? 1 : 0)) : m.amount;
+  }
+  const addMana = (p      ) => {
+    const m = p.c.mana ;
+    if (m.key !== undefined || L.rocks && p.c.types.includes("artifact") || L.dorks && isCreature(p.c)) return;
+    if (p.used || !pronta(p)) return;
+    p.used = true;
+    const v = m.copia ? field.filter(q => q !== p && isCreature(q.c) && q.c.mana && !q.c.mana.copia).sort((a, b) => resa(b) - resa(a))[0]?.c.mana : m;
+    if (!v) return;
+    if (v.parley) {            // Selvala: ogni giocatore rivela una carta, poi tutti pescano
+      let n = lib.length && !lib[lib.length - 1].land ? 1 : 0; for (let i = 0; i < 3; i++) if (rand() < 0.68) n++;
+      for (let i = 0; i < n; i++) pool.push(v.mask);
+      treasure += field.reduce((t, q) => t + (q.c.tithe ?? 0), 0); if (n) guadagna(n); draw(1); return;
+    }
+    for (let n = resa(p); n > 0; n--) pool.push(v.mask);
+    if (isCreature(p.c)) for (const q of field) if (q.c.dorkPlus) pool.push(16);
+  };
+  /** Stappa le fonti migliori con chi lo sa fare (Quirion Ranger, Umbral Mantle, Voltaic Key), se conviene. */
+  function stappa() {
+    for (let giro = 0; giro < 12; giro++) {
+      let best                                         = null;
+      const prova = (k      , costo        , of        ) => { for (const q of field) { if (q === k || !q.used || !q.c.mana || q.c.mana.key !== undefined || q.c.mana.once || !pronta(q)) continue;
+        if (of === "artifact" ? !q.c.types.includes("artifact") : of === "creature" ? !isCreature(q.c) : of === "elf" ? !matches(q.c, "elf") : false) continue;
+        const g = resa(q) - costo + (q.c.mana.parley ? 0.9 : 0); if (g > (best?.g ?? 0.2)) best = { k, q, g }; } };
+      for (const k of field) { const m = k.c.mana; if (!m || m.key === undefined || k.used && !m.multi || L.rocks && k.c.types.includes("artifact") || !m.noTap && !pronta(k) || !pay(pool, m.key, []) || k.c.equipCost && !k.on) continue; prova(k, m.key, m.of ?? "permanent"); }
+      if (!best) break;
+      const { k, q } = best                                   ; pool = pay(pool, k.c.mana .key , []) ; if (!k.c.mana .multi) k.used = true; q.used = false; q.tapped = false; addMana(q);
+    }
+    // Chi stappa un permanente qualsiasi può sempre stappare una terra
+    for (const k of field) { const m = k.c.mana; if (m?.key === 0 && m.of === "permanent" && !k.used && pronta(k) && lands.length) { k.used = true; pool.push(cmdMask); } }
+  }
+  /** Mana che si guadagna stappando tutte le creature, oppure solo la migliore. */
+  const rimana = (una         ) => { const l = field.filter(p => isCreature(p.c) && p.used && pronta(p)).map(p => resa(p) + (p.c.mana?.parley ? 0.9 : 0)); return una ? Math.max(0, ...l) : l.reduce((a, b) => a + b, 0); };
+  function ristappa(una         ) {
+    const l = field.filter(p => isCreature(p.c) && p.used && pronta(p)).sort((a, b) => resa(b) - resa(a));
+    for (const p of una ? l.slice(0, 1) : l) { p.used = false; p.tapped = false; if (p.c.mana && !p.c.mana.once) addMana(p); }
+    stappa();
+  }
+  function enter(c      ) {
+    if (c.clone !== undefined) {              // copia il permanente migliore che hai; altrimenti una creatura qualsiasi del tavolo
+      const k = c.clone, b = field.map(p => p.c).filter(x => !x.types.includes("legendary") && x.clone === undefined && (!k || k.split("|").some(w => x.types.includes(w)))).sort((a, b) => value(b, turn) - value(a, turn))[0];
+      c = b && value(b, turn) > 2 ? { ...b, oid: c.oid, name: c.name } : { ...c, clone: undefined, power: !k || /creature/.test(k) ? 3 : 0 };
+    }
+    const p       = { c, sick: true, used: false, counters: c.ctrIn ?? 0 }; if (conBlitz === c) { p.blitz = true; p.sick = false; conBlitz = null; }
+    field.push(p); for (const e of c.effects) if (e.grow || e.botta) proprio.set(e, p);
+    ctr += (c.ctrIn ?? 0) + (isCreature(c) && field.some(q => q.c.vigil && q !== p) ? 1 : 0);
+    if (c === commander) { cmdIn = true; commanderTurn = Math.min(commanderTurn, turn); }
+    if (c.mana) { addMana(p); if (c.mana.once) { p.used = true; if (!inCombo.has(c.oid)) field.splice(field.indexOf(p), 1); } }
+    for (const e of c.effects) if (e.on === "cast") { resolve(e, 1, c); if (doubled("cast", c)) resolve(e, 1, c); }
+    if (isCreature(c)) creatureEnters(1, c);
+    if (c.effimera && !fuga && !(c === commander && turn >= 5) || conAlt === c) { conAlt = null; if (field.includes(p)) muore(p); }
+  }
+  const contata = (c      ) => !(isCreature(c) && L.noncreature);
+  function cast(c      ) {
+    if (contata(c)) casts++;
+    castsT++;
+    if (c.approach) { if (visti++) vinto = true; else { hand.splice(hand.indexOf(c), 1); lib.splice(Math.max(0, lib.length - 6), 0, c); return; } }
+    const n = c.aim && copier() ? Math.max(1, creatures()) : c.storm || !isPermanent(c) && field.some(p => p.c.stormAll) ? castsT : 1;     // copie: Zada, oppure tempesta
+    log?.(`gioca ${c.name}${c === commander ? " (comandante)" : ""}; mana rimasto ${pool.length}, Tesori ${treasure}`);
+    if (c !== commander) hand.splice(hand.indexOf(c), 1);
+    if (c.mana?.extraCard && hand.length) { const i = hand.findIndex(x => !inCombo.has(x.oid) && (c.name === "Mox Diamond") === !!x.land); hand.splice(Math.max(0, i), 1); }
+    for (const { e, p } of [...triggers("onCast")]) if (matches(c, e.filter) && !(e.forza && c.power < e.forza) && !(e.mv && c.cmc < e.mv) && !(p === null && c === commander)) resolve(e, e.copy ? Math.min(n, 12) : 1, c);
+    if (c.needSac) { const v = victim(); if (v) drop(v); }
+    if (c.tutor) { if (c.tutor.x) { const x = 2 + pool.length; pool = []; tutor({ ...c.tutor, max: x }); } else tutor(c.tutor); }
+    if (isPermanent(c)) enter(c);
+    else { if (c.ritual) for (let i = ritAmt(c); i > 0; i--) pool.push(c.ritual.mask); bury(c); for (const e of c.effects) resolve(e, n, c);
+      if (c.aim && copier()) {
+        if (c.aimCopy) { const m = Math.min(100, n) * tokX(), pow = tokens + freshTok ? (tokPow + freshPow) / (tokens + freshTok) : 1; freshTok += m; freshPow += m * pow; temp += m; creatureEnters(m); quick = true; }
+        if (c.aimPump) pump += c.aimPump === -1 ? Math.min(20, drewT) : c.aimPump;
+        if (c.aimHaste) quick = true;
+      }
+    }
+  }
+
+  const has = (oid        , zones        )                          => {
+    if (oid === commander.oid) return cmdIn ? "field" : "hand";
+    if (field.some(p => p.c.oid === oid)) return "field";
+    if (zones.includes("G") && grave.has(oid) || zones.includes("L") && lib.some(c => c.oid === oid)) return "field";
+    return hand.some(c => c.oid === oid) ? "hand" : null;
+  };
+  const missing = (k       ) => k.cards.filter((o, i) => !has(o, k.zones[i]));
+  function tutor(t                            ) {
+    if (L.search) return;
+    const ok = (c      ) => !c.land && c.cmc <= (t.max ?? 99) && c.cmc >= (t.min ?? 0) && (!t.color || c.pips.some(p => p & t.color )) && (!t.what || t.what.split("|").some(w => c.types.includes(w)));
+    let best                  , score = -1;
+    for (const c of lib) {
+      if (!ok(c)) continue;
+      let s = value(c, turn) - (t.to === "field" ? 0 : Math.max(0, c.cmc - turn - 1));
+      for (const k of combos) if (k.kind !== "loop" && k.cards.includes(c.oid)) { const m = missing(k); if (m.includes(c.oid)) s = Math.max(s, 60 - 15 * m.length + (k.kind === "engine" ? 0 : 5)); }
+      if (s > score) { score = s; best = c; }
+    }
+    if (!best) return;
+    log?.(`cerca ${best.name} (destinazione: ${t.to})`);
+    lib.splice(lib.indexOf(best), 1);
+    if (t.to === "grave") { bury(best); if (inCombo.has(best.oid)) hand.push(best); }
+    else if (t.to === "top") lib.push(best);
+    else if (t.to === "field" && isPermanent(best)) enter(best);
+    else hand.push(best);
+  }
+
+  /** Combo completa e pagabile in questo turno? */
+  function comboReady(only                       )               {
+    for (const k of combos) {
+      if (k.kind === "loop" || k.kind === "pay" && !field.some(p => p.c.effects.some(e => e.drain && k.pay .includes(e.on)))) continue;
+      if (k.cre && creatures() < k.cre || only && k.kind === "combat") continue;
+      if (k.pronti && !field.some(p => p.c.quickTap || p.c.teamHaste) && k.pronti.some(i => { const p = field.find(x => x.c.oid === k.cards[i]); return p ? isCreature(p.c) && p.sick && !p.c.haste : [commander, ...hand].some(c => c.oid === k.cards[i] && isCreature(c) && !c.haste); })) continue;
+      let need = 0, fromHand = 0; const pips           = []; let ok = true;
+      for (let i = 0; i < k.cards.length && ok; i++) {
+        const w = has(k.cards[i], k.zones[i]);
+        if (!w || w === "field" && k.mano?.includes(i)) { ok = false; break; }
+        if (w === "hand") {
+          const c = k.cards[i] === commander.oid ? commander : hand.find(x => x.oid === k.cards[i]) ;
+          if (only && !only(c)) { ok = false; break; }
+          if (L.commander && c === commander) { ok = false; break; }
+          if (contata(c)) fromHand++;
+          if (/B/.test(k.zones[i]) || k.cards[i] === commander.oid) { need += generic(c); pips.push(...simboli(c)); }
+        } else if (k.kind === "combat") { const p = field.find(x => x.c.oid === k.cards[i]); if (p && isCreature(p.c) && p.sick && !p.c.haste) ok = false; }
+      }
+      if (ok && k.kind === "combat" && k.cards.some((o, i) => has(o, k.zones[i]) === "hand" && (o === commander.oid || isCreature(hand.find(c => c.oid === o) )))) ok = false;
+      if (ok && L.spells && fromHand + casts > L.spells) ok = false;
+      if (ok && pay([...pool, ...Array(treasure).fill(31)], need + k.mana, pips)) return k;
+    }
+    return null;
+  }
+
+  /** Abilità che si pagano sacrificando Tesori. */
+  const cashIn = () => { for (const { e } of [...triggers("turn")]) while (e.tcost && treasure >= e.tcost) { treasure -= e.tcost; resolve(e); } };
+  const nuovo = (k                  , e         )       => k ?? { mana: e?.cost ?? 0, pips: [], ...(e?.tap ? { tap: true } : {}) };
+  /** Pedine che valgono per un costo: tutte se basta una creatura, altrimenti solo se sono del tipo giusto. */
+  const pedine = (what        ) => what.split("|").some(w => !w || w === "creature" || w === "token" || w === "permanent" || tokTipi.has(w)) ? tokens + freshTok : 0;
+  const adatto = (c      , what        ) => !what || what.split("|").some(w => w === "permanent" || matches(c, w));
+  /** Il costo si può pagare tutto? Con `fai` lo paga. */
+  function paga(k      , p             , fai = false, guadagno = Infinity)          {
+    if (k.no || k.cond && turn < 5) return false;
+    if (k.tap && (!p || p.used || p.tapped || isCreature(p.c) && p.sick && !p.c.haste && !field.some(q => q.c.quickTap))) return false;
+    if (k.self && (!p || p.c === commander || inCombo.has(p.c.oid))) return false;
+    if (k.en && energia < k.en) return false;
+    if (k.life && life - k.life < 8) return false;
+    if (k.ctrSelf && (!p || p.counters < k.ctrSelf) || k.ctr && ctr < k.ctr) return false;
+    if (k.grave && yard.filter(c => adatto(c, k.grave .what) && !inCombo.has(c.oid)).length < k.grave.n) return false;
+    let danno = (k.life ?? 0) * 0.1 + (k.en ?? 0) * 0.3 + (k.self && p && isCreature(p.c) ? value(p.c, turn) : 0);
+    // Sacrifici: prima Tesori e pedine, poi le carte meno preziose
+    const via         = []; let viaTes = 0, viaTok = 0, viaTerre = 0;
+    if (k.sac) {
+      let n = k.sac.n; const w = k.sac.what;
+      if (w === "land") { if (lands.length + extraLands - n < 4) return false; viaTerre = n; n = 0; danno += viaTerre * 2; }
+      if (/treasure|artifact|token|permanent/.test(w)) { viaTes = Math.min(n, treasure); n -= viaTes; danno += viaTes * 1.2; }
+      if (n && w !== "treasure" && !/^(artifact|land|food|clue|blood)$/.test(w) && !field.some(q => q.blitz && q !== p && adatto(q.c, w))) { viaTok = Math.min(n, pedine(w)); n -= viaTok; danno += viaTok * (0.4 + (tokens + freshTok ? (tokPow + freshPow) / (tokens + freshTok) : 0) * 0.8); }
+      if (n) { const v = (q      ) => q.blitz ? 0 : value(q.c, 9), l = field.filter(q => q !== p && q.c !== commander && (q.blitz || !inCombo.has(q.c.oid)) && adatto(q.c, w)).sort((a, b) => v(a) - v(b) || b.c.cmc - a.c.cmc).slice(0, n); if (l.length < n) return false; via.push(...l); danno += l.reduce((s, q) => s + v(q), 0); }
+    }
+    const scarti = k.discard ? hand.filter(c => !inCombo.has(c.oid) && c !== deck.partner && (!k.discard .land || c.types.includes("land")) && (!k.discard .creature || isCreature(c))).sort((a, b) => (a.land && lands.length > 4 ? 0 : value(a, turn)) - (b.land && lands.length > 4 ? 0 : value(b, turn))).slice(0, k.discard.n) : [];
+    if (k.discard) { if (scarti.length < k.discard.n) return false; danno += scarti.reduce((s, c) => s + Math.min(3, c.land && lands.length > 4 ? 0.3 : value(c, turn) * 0.6), 0); }
+    // Permanenti da tappare: le pedine non ancora tappate, poi le carte libere
+    const giu         = []; let giuTok = 0;
+    if (k.tapO) {
+      let n = k.tapO.n; const w = k.tapO.what;
+      if (!/^(artifact|food|clue)$/.test(w)) { giuTok = Math.min(n, Math.max(0, pedine(w) - tokTap)); n -= giuTok; }
+      if (n && /artifact|treasure|token/.test(w)) n -= Math.min(n, treasure);
+      if (n) { const l = field.filter(q => q !== p && !q.used && !q.tapped && adatto(q.c, w)).slice(0, n); if (l.length < n) return false; giu.push(...l); }
+    }
+    const resto = pay(pool, p && isCreature(p.c) && field.some(q => q.c.abLess) ? Math.max(k.pips.length ? 0 : Math.min(1, k.mana), k.mana - 2) : k.mana, k.pips); if (!resto || danno > guadagno) return false;
+    if (!fai) return true;
+    pool = resto; energia -= k.en ?? 0; life -= k.life ?? 0; treasure -= viaTes; tokTap += giuTok; ctr -= k.ctr ?? 0;
+    if (k.tap && p) { p.used = true; p.tapped = true; }
+    if (k.ctrSelf && p) p.counters -= k.ctrSelf;
+    for (const q of giu) { q.used = true; q.tapped = true; }
+    if (k.grave) for (let i = 0; i < k.grave.n; i++) { const j = yard.findIndex(c => adatto(c, k.grave .what) && !inCombo.has(c.oid)); if (j >= 0) yard.splice(j, 1); }
+    for (const c of scarti) { hand.splice(hand.indexOf(c), 1); bury(c); }
+    for (let i = 0; i < viaTerre; i++) { if (extraLands) extraLands--; else { const l = lands.pop(); if (l) bury(l.c); } }
+    for (let i = 0; i < viaTok; i++) { if (tokens) { tokPow -= tokPow / tokens; tokens--; } else if (freshTok) { freshPow -= freshPow / freshTok; freshTok--; } }
+    if (viaTok) ultimo = null;
+    for (const q of via) if (isCreature(q.c)) { muore(q); ultimo = q.c; } else drop(q);
+    if (k.self && p) { if (isCreature(p.c)) muore(p); else drop(p); }
+    if (viaTok) for (const { e } of [...triggers("onDeath")]) if (!e.self) resolve(e, Math.min(viaTok, 5));
+    return true;
+  }
+  /** Quanto vale usare un effetto, per non pagare più di quanto rende. */
+  const rende = (e        ) => value({ name: "", oid: "", cmc: 0, pips: [], types: [], power: 0, modeled: true, effects: [{ ...e, on: "cast" }] }, turn);
+  /** Usa un'abilità attivata finché conviene e si può pagare. `libero`: il permanente è stato appena stappato. */
+  function attiva(e        , p             , volte        ) {
+    const k = nuovo(e.k, e); if (k.once && p?.spent?.has(e)) return;
+    for (let i = 0; i < volte; i++) { if (e.ruota && resaRuota(e.ruota) < 1.5) return; if (e.sac && !victim() && !field.some(q => q.blitz)) return; if (e.drawSac && !field.some(q => q.blitz && q.c.power > 3)) return; if (!paga(k, p, true, rende(e))) return; if (k.once && p) (p.spent ??= new Set()).add(e); resolve(e, 1, p?.c); if (k.self) return; }
+  }
+  /** Abilità che si pagano anche con i segnalini delle creature. */
+  const grind = () => { for (const { e, p } of [...triggers("turn")]) if (e.ctr && p) for (let n = 0; n < 8 && ctr >= e.ctr && !(n && comboReady()); n++) { if (!paga({ mana: 0, pips: [], ...(e.k ?? { mana: e.cost ?? 0 }), ctr: e.ctr }, p, true)) break; resolve(e); } };
+  let turn = 1;
+  /** Se manca un solo pezzo di combo e un'abilità in campo lo può cercare, si usa prima di spendere il mana (Survival of the Fittest, Birthing Pod). */
+  function cercaPezzo() {
+    if (L.search || comboReady()) return;
+    const manca = combos.filter(k => k.kind !== "loop").map(missing), uno = new Set(manca.filter(m => m.length === 1).map(m => m[0]));
+    if (!uno.size || manca.some(m => !m.length)) return;                                                    // già completa: manca solo il mana
+    if (!cmdIn && !L.commander && pool.length < generic(commander) + commander.pips.length + 1 && pay(pool, generic(commander), commander.pips)) return;      // prima il comandante
+    for (const { e, p } of [...triggers("turn")]) { const t = e.tutor; if (!t || e.cost === undefined || t.max === -1 || p && !field.includes(p)) continue;
+      if (lib.some(c => uno.has(c.oid) && !c.land && c.cmc <= (t.max ?? 99) && c.cmc >= (t.min ?? 0) && (!t.color || c.pips.some(x => x & t.color )) && (!t.what || t.what.split("|").some(w => c.types.includes(w))))) { attiva(e, p, 1); return; } }
+  }
+  const canAnswer = (c      ) => !!(c.free && (cmdIn || c.cmc > 3)) || !!pay([...pool, ...Array(treasure).fill(31)], generic(c), c.pips);
+  const spend = (c      ) => { if (!(c.free && (cmdIn || c.cmc > 3))) tryPay(c); hand.splice(hand.indexOf(c), 1); bury(c); };
+  const done = (byCombo         )             => ({ turn, byCombo, commanderTurn, ready: turn > 2 ? readyTurns / Math.min(6, turn - 1) : 0, manaT4, seen: seen || drawn + 7 });
+  /** Fase principale: si gioca la carta migliore finché c'è mana. `only` limita alle carte giocabili nel turno di un avversario. */
+  function mainPhase(playLand            , only                       )                    {
+    for (let guard = 0; guard < 40; guard++) {
+      const k = comboReady(only);
+      if (k && table && table.stopped(k)) {        // fermata: si perde un pezzo e il mana del turno
+        const lost = k.cards.find(o => o !== commander.oid && hand.some(c => c.oid === o)) ?? k.cards.find(o => o !== commander.oid);
+        const h = hand.findIndex(c => c.oid === lost), p = field.findIndex(x => x.c.oid === lost);
+        if (h >= 0) bury(hand.splice(h, 1)[0]); else if (p >= 0) bury(field.splice(p, 1)[0].c); else if (cmdIn) { drop(field.find(x => x.c === commander) ); }
+        pool = []; return null;
+      }
+      if (k) log?.(`COMBO pronta (${k.kind}): ${k.cards.map(o => [commander, ...deck.cards].find(c => c.oid === o)?.name).join(" + ")}`);
+      if (k) { if (k.kind !== "engine") return done(true); if (!engineSince) engineSince = turn; return null; }
+      const near = combos.filter(x => x.kind !== "loop" && missing(x).length === 0);
+      const wanted = new Set(near.flatMap(x => x.cards));
+      let best              = null, score = 0;
+      const consider = (c      ) => {
+        if (L.spells && casts >= L.spells && contata(c) || L.commander && c === commander) return;
+        if (c.prot && !c.effects.some(e => e.dbl || e.draw)) return;                                        // le protezioni si tengono in mano
+        const cop = !!c.aim && copier();
+        if (c.aim && !cop && commander.copier && turn < 9 && hand.length < 8 || cop && creatures() < 2) return;      // le magie da copiare aspettano il comandante e qualche creatura
+        if (c.effects.length && c.effects.every(e => e.blink) && !isPermanent(c) && !field.some(p => p.c.effects.some(e => e.on === "cast"))) return;
+        if (c.types.includes("land") || c.interaction && !cop && !c.effects.length && !isCreature(c) && !wanted.has(c.oid) && !(isPermanent(c) && turn >= 3 && field.some(p => p.c.effects.some(e => e.on === "onCast" && e.draw && matches(c, e.filter))))) return;
+        if (inCombo.has(c.oid) && !isPermanent(c)) return;        // i pezzi istantanei si tengono in mano
+        if (c.curiosa && !creatures() || c.effects.some(e => e.spinta) && (!cmdIn || turn < 5)) return;
+        if (c.needSac && !victim() || c.mana?.extraCard && !hand.some(x => x !== c && (c.name === "Mox Diamond" ? !!x.land : !x.land && !x.types.includes("artifact")))) return;
+        if (!isPermanent(c) && c.effects.length && c.effects.every(e => e.raise) && !yard.some(y => isCreature(y) && y.cmc <= (c.effects[0].raise .max) && value(y, turn) >= 4)) return;
+        let s = c === commander ? 12 : value(c, turn);
+        if (wanted.has(c.oid)) s += 25;
+        const ra = !L.grave && c.effects.find(e => e.raise && e.on === "cast"); if (ra) s += Math.max(0, Math.max(0, ...yard.filter(y => isCreature(y) && y.cmc <= ra.raise .max).map(y => value(y, turn))) * 0.8 - 3);
+        const ru = !isPermanent(c) && c.effects.find(e => e.ruota); if (ru) { const g = resaRuota(ru.ruota , c) + (ru.ruota .tutti ? field.reduce((t, p) => t + (p.c.punge ?? 0), 0) * 5 : 0); if (g < 1.5) return; s = g * 1.6 + s - 5; }
+        if (cop) s = s * Math.min(creatures(), 6) + (c.aimPump || c.aimCopy ? creatures() * 1.2 : 0);
+        // Chi stappa le creature si gioca quando rende più di quanto costa
+        const ri = c.effects.find(e => e.untapC || e.untap1); if (ri) { const g = rimana(!ri.untapC), costo = generic(c) + c.pips.length; if (g > costo) s = 9 + (g - costo); else if (!isPermanent(c) && !c.effects.some(e => e.draw)) return; else if (c.flash && turn < 8) return; }
+        if (inBlitz(c)) s += 5;
+        if (c.effects.some(e => e.raiseAll)) { const su = yard.filter(isCreature).reduce((t, y) => t + value(y, turn), 0), giu = field.filter(p => isCreature(p.c) && !p.blitz).reduce((t, p) => t + value(p.c, turn), 0); if (su < giu + 8) return; s = 8 + su - giu; }
+        if (c.storm) s = castsT >= 3 ? s * Math.min(castsT, 8) : 0;
+        if (c.ritual) { const q = ritAmt(c); s = hand.some(x => x !== c && !x.land && !x.ritual && x.cmc > pool.length && x.cmc <= pool.length + q - c.cmc) || !cmdIn && commander.cmc > pool.length && commander.cmc <= pool.length + q - c.cmc ? 11 : copier() && q > c.cmc && hand.filter(x => x.aim).length > 1 ? 5 : c.effects.length ? s : 0; }
+        if (c.mana && c.cmc <= 1) s += 10;
+        if (c.mana?.once && !wanted.has(c.oid)) s = !cmdIn && commander.cmc > pool.length && commander.cmc <= pool.length + c.mana.amount - c.cmc ? 13 : 0;
+        if (c.effects.some(e => e.pump || e.dbl) && !isPermanent(c)) s = creatures() >= 4 ? 8 : 0;
+        if (table && c.tax) s += 6;                                // al tavolo le carte di blocco si giocano presto
+        if (isCreature(c) && field.some(q => q.c.vigil)) s += 1 + (c.ctrIn ?? 0) + (c.ctrTurn ?? 0) * 1.5;      // ogni creatura porta segnalini a Tayam
+        if (s > 0) s = Math.max(0.05, s - c.cmc * 0.15);           // se avanza mana si gioca comunque
+        if (s > score && pay([...pool, ...Array(treasure).fill(31)], generic(c), simboli(c))) { score = s; best = c; }
+      };
+      // Al tavolo si tiene il mana per una risposta, tranne che per il comandante e i pezzi di combo
+      const hold = table && turn >= 4 ? Math.min(9, ...hand.filter(c => c.interaction && !c.free).map(c => c.cmc)) : 9;
+      for (const c of hand) if (!only || only(c)) consider(c);
+      if (!cmdIn && (!only || only(commander))) consider(commander);
+      if (best && hold < 9 && best !== commander && !wanted.has((best        ).oid) && !(best        ).mana && pool.length + treasure - generic(best) - (best        ).pips.length < hold) break;
+      if (!best && !only && incatena()) continue;
+      if (!best || !tryPay(best)) break;
+      cast(best);
+      if (!only) playLand();
+      if (field.some(p => p.c.mana?.key !== undefined)) stappa();
+    }
+    return null;
+  }
+  /** Food Chain e Herigast: finito il mana, si sacrifica una creatura per lanciarne un'altra, se lanciare creature rende. */
+  function incatena()          {
+    const f = field.find(p => p.c.catena !== undefined); if (!f || ![...triggers("onCast")].some(({ e }) => (e.draw || e.botta) && matches({ types: ["creature"], pips: [], power: 9 }                   , e.filter))) return false;
+    const vitt = field.filter(p => isCreature(p.c) && p !== f && p.c !== commander && !p.c.mana && !p.c.reduce && !inCombo.has(p.c.oid)).sort((a, b) => b.c.cmc - a.c.cmc);
+    for (const c of hand.filter(isCreature).sort((a, b) => b.power - a.power)) for (const v of vitt) {
+      const extra = Array(v.c.cmc + f.c.catena ).fill(f.c.catena ? cmdMask : 0); if (!pay([...pool, ...extra], generic(c), c.pips)) continue;
+      if (c.power < 4 && value(c, turn) <= value(v.c, turn)) continue;
+      log?.(`  sacrifica ${v.c.name} per il mana`); drop(v); pool.push(...extra); return true;
+    }
+    return false;
+  }
+  /** Mana dalle fonti stappate all'inizio di un turno avversario. */
+  function refresh(what                            ) {
+    const m           = [], art = (c      ) => what === "all" || what === "artifact" && c.types.includes("artifact") || what === "creature" && isCreature(c);
+    if (what === "all" || what === "land") { for (const l of lands) { const x = l.c.land ; for (let i = x.perCreature ? Math.min(12, creatures()) : x.amount; i > 0; i--) if (x.mask & cmdMask) m.push(x.mask & cmdMask); } for (let i = 0; i < extraLands; i++) m.push(cmdMask); if (L.lands) m.splice(0, Math.round(m.length * (1 - L.lands))); }
+    const prima = pool; pool = [];
+    for (const p of field) if (art(p.c)) { p.used = false; p.tapped = false; if (p.c.mana && !p.c.mana.once && !p.c.mana.each) addMana(p); }
+    m.push(...pool); pool = prima; return m;
+  }
+  /** I tre turni degli avversari: si usano il mana avanzato, le abilità istantanee, le magie con flash e ciò che si stappa. */
+  function otherTurns()                    {
+    const stappa = field.map(p => p.c.untap).filter(x => x && x !== "self")                                , soli = field.filter(p => p.c.untap === "self");
+    let rest = field.some(p => p.c.untapEnd) ? [...pool, ...refresh("land")].slice(0, 30) : pool.slice();
+    const flash = field.flatMap(p => p.c.flashAll === undefined ? [] : [p.c.flashAll]), veloce = (c      ) => c.types.includes("instant") || !!c.flash || flash.some(f => matches(c, f || undefined));
+    const each = field.filter(p => p.c.mana?.each);
+    if (!stappa.length && !soli.length && !each.length && !rest.length && !field.some(p => p.c.effects.some(e => e.each))) return null;
+    for (let j = 0; j < 3; j++) {
+      casts = 0;
+      const fresche           = []; for (const p of each) { fresche.push(p.c.mana .mask); ctr += p.c.ctrTurn ?? 0; }
+      if (stappa.includes("all")) { tokTap = 0; rest = refresh("all"); } else for (const w of new Set(stappa)) rest = rest.concat(refresh(w)).slice(0, 30);
+      for (const p of soli) { p.used = false; p.tapped = false; if (p.c.mana) { const q = pool; pool = []; addMana(p); fresche.push(...pool); pool = q; } }
+      pool = [...fresche, ...rest]; const tot = pool.length;
+      for (const { e } of [...triggers("turn")]) if ((e.each ?? 0) > j) resolve(e);
+      if (!comboReady(veloce)) grind();
+      const f = mainPhase(() => {}, veloce); if (f) return f;
+      for (const { e, p } of [...triggers("turn")]) {
+        if (e.cost === undefined || e.slow || e.ctr && !e.k || p && !field.includes(p)) continue;
+        attiva(e, p, e.k?.tap || e.tap ? 1 : e.multi ? 4 : e.k?.turno ? 1 : 0);
+      }
+      const speso = Math.max(0, tot - pool.length); rest = rest.slice(Math.min(rest.length, Math.max(0, speso - fresche.length)));
+    }
+    pool = rest;              // al tavolo ciò che avanza serve ancora per rispondere
+    return null;
+  }
+  /** Risposte che non sono magie in mano: abilità dal campo, carte da scartare, creature con flash, Tayam che riporta un blocco. */
+  const BLOCCA = (c      ) => !!c.tax && !!(c.tax.spells || c.tax.commander || c.tax.grave || c.tax.rocks || c.tax.search);
+  function react(hasCreature         , use = false)          {
+    const puo = (n        , pips           = []) => pay([...pool, ...Array(treasure).fill(31)], n, pips);
+    for (const p of field) { const b = p.c.board; if (!b || !(b.counter || hasCreature)) continue; if (paga(b.k, p, use, 7)) return true; }
+    for (const c of hand) { const b = c.channel; if (!b || !(b.counter || hasCreature) || !puo(b.cost)) continue;
+      if (use) { pool = pay(pool, b.cost, []) ?? []; hand.splice(hand.indexOf(c), 1); bury(c); } return true; }
+    for (const c of hand) if (c.flash && !c.interaction && (BLOCCA(c) || hasCreature && c.effects.some(e => e.kill)) && puo(generic(c), c.pips)) { if (use) { tryPay(c); hand.splice(hand.indexOf(c), 1); enter(c); } return true; }
+    for (const { e, p } of [...triggers("turn")]) if (p && e.ctr && e.raise && ctr >= e.ctr && puo(e.cost ?? 0)) { const c = yard.find(c => BLOCCA(c) && isPermanent(c) && c.cmc <= e.raise .max); if (!c) continue;
+      if (use) { pool = pay(pool, e.cost ?? 0, []) ?? []; ctr -= e.ctr; yard.splice(yard.indexOf(c), 1); enter(c); } return true; }
+    return false;
+  }
+  function takeTurn(now        )                    {
+    turn = now;
+    // Stappo: i gettoni e le creature del turno prima possono attaccare
+    tokens += freshTok; tokPow += freshPow; freshTok = freshPow = 0; pump = 0; chain = 0; castsT = drewT = 0; quick = false; casts = 0; drew = 0; if (table) L = table.limits(); landsPlayed = 0; pool = []; forte = false; cimaUsata = false;
+    tokTap = 0; usati.clear(); veleno = false; danniT = spinta = 0;
+    for (const p of field) { p.sick = false; p.tapped = false; p.counters += p.c.ctrTurn ?? 0; if (!p.c.mana?.once) p.used = false; }
+    for (const p of field) ctr += p.c.ctrTurn ?? 0;
+    ctr = Math.min(ctr, 30);
+    for (const l of lands) l.ready = true;
+    for (const l of lands) { const x = l.c.land ; const n = x.perCreature ? Math.min(12, creatures()) : x.perLand ? Math.max(0, lands.length - 3) : x.amount; for (let i = 0; i < n; i++) pool.push(x.mask & cmdMask || (x.mask ? 0 : 0)); }
+    for (let i = 0; i < extraLands; i++) pool.push(cmdMask);
+    for (const p of field.slice()) if (p.c.mana && !p.c.mana.once) addMana(p);
+    for (const l of lands) { const x = l.c.land ; if (x.key === undefined) continue;                 // Wirewood Lodge: rinuncia al suo mana per stappare un Elfo
+      const q = field.filter(p => p.used && isCreature(p.c) && p.c.mana && (x.of !== "elf" || matches(p.c, "elf"))).sort((a, b) => resa(b) - resa(a))[0]; if (q && resa(q) >= 3) { const r = pay(pool, x.key + 1, []); if (r) { pool = r; q.used = false; addMana(q); } } }
+    stappa();
+    if (L.lands) pool.splice(0, Math.round(pool.length * (1 - L.lands)));
+    cashIn();
+    draw(1, true);
+    for (const p of field) { const w = p.c.winIf; if (w && (w.life && life >= w.life || w.treasure && treasure >= w.treasure || w.artifact && treasure + field.filter(q => q.c.types.includes("artifact")).length >= w.artifact || w.creature && creatures() >= w.creature)) vinto = true; }
+    if (vinto) return done(false);
+    for (const { e } of [...triggers("turn")]) if (!e.cost && !e.tcost && e.cost !== 0) resolve(e);
+
+    const engines = field.reduce((t, p) => t + (p.c.extraLand ?? 0), 0);
+    const playLand = () => {
+      while (landsPlayed < 1 + engines) {
+        const opt = hand.filter(c => c.land && c.land && c.types.includes("land"));
+        if (!opt.length && lands.length + extraLands < 4) opt.push(...hand.filter(c => c.land && !inCombo.has(c.oid)));
+        if (!opt.length) {
+          if (field.some(p => p.c.landYard) && lands.length + extraLands >= 2 || !cimaUsata && field.some(p => p.c.landTop) && (cimaUsata = true) && rand() < 0.4) { extraLands++; landsPlayed++; pool.push(cmdMask); landEnters(); continue; }
+          return;
+        }
+        const have = lands.reduce((m, l) => m | l.c.land .mask, extraLands ? cmdMask : 0) & cmdMask;
+        const cheap = hand.some(c => !c.land && c.cmc <= lands.length + extraLands + 1);
+        opt.sort((a, b) => rank(b) - rank(a));
+        function rank(c      ) { const l = c.land ; return bits(l.mask & cmdMask & ~have) * 3 + l.amount * 2 + bits(l.mask & cmdMask) * 0.3 + (l.tapped ? (cheap ? -2.5 : 2) : 0); }
+        const c = opt[0]; hand.splice(hand.indexOf(c), 1); lands.push({ c, ready: !c.land .tapped }); landsPlayed++; log?.(`terra ${c.name}`);
+        if (!c.land .tapped) for (let i = 0; i < c.land .amount; i++) pool.push(c.land .mask & cmdMask);
+        landEnters();
+      }
+    };
+    log?.(`--- Turno ${turn}. Mano: ${hand.map(c => c.name).join("; ")}. Mana dalle fonti in campo: ${pool.length}`);
+    playLand();
+    if (turn === 4) manaT4 = pool.length + treasure;
+    if (turn === 6) seen = drawn + 7;
+
+    // Al tavolo: se un avversario ha riempito il campo, la spazzata viene prima di tutto
+    if (table && turn >= 4) { const w = hand.find(c => c.interaction === "spazzata" && !c.land && canAnswer(c)); if (w && table.sweep(creatures())) spend(w); }
+
+    // Tayam: macinare e riportare in campo viene prima di giocare altre carte
+    if (!comboReady()) { grind(); playLand(); }
+    cercaPezzo();
+    { const fine = mainPhase(playLand); if (fine) return fine; }
+    if (vinto) return done(false);
+    // Una combo "motore" (mana o pescata infinita) vince al turno dopo: serve ancora uno sbocco
+    if (engineSince && turn > engineSince) return done(true);
+
+    // Al tavolo: rimozioni contro la minaccia peggiore
+    if (table && turn >= 3) for (const c of hand.filter(c => c.interaction === "rimozione" || c.interaction === "spazzata")) {
+      if (!canAnswer(c)) continue;
+      if (c.interaction === "spazzata" ? table.sweep(creatures()) : table.remove()) spend(c);
+    }
+
+    // Risposte pronte con il mana rimasto
+    if (turn >= 2 && turn <= 7 && (react(true) || hand.some(c => c.interaction && (c.free && (cmdIn || c.cmc > 3) || pay([...pool, ...Array(treasure).fill(31)], generic(c), c.pips))))) readyTurns++;
+
+    // Abilità a pagamento con il mana avanzato
+    // Creature che tornano da sole dal cimitero
+    if (!L.grave) for (const c of yard.filter(c => c.ricorre !== undefined).slice(0, 3)) { if (c.effimera && yard.length < 6) continue; const r = pay(pool, c.ricorre , []); if (r) { pool = r; yard.splice(yard.indexOf(c), 1); if (c.effimera) { for (let i = 0; i < 5; i++) { const j = yard.findIndex(y => !inCombo.has(y.oid)); if (j >= 0) yard.splice(j, 1); } fuga = true; } enter(c); fuga = false; } }
+    // Assegnare gli equipaggiamenti, dal più economico
+    if (creatures()) for (const p of field.filter(p => p.c.equipCost !== undefined && !p.on).sort((a, b) => a.c.equipCost  - b.c.equipCost )) { const r = pay(pool, p.c.equipCost , []); if (r) { pool = r; p.on = true; } }
+    const daTappare = [...triggers("turn")].filter(x => x.e.cost !== undefined);
+    for (const { e, p } of daTappare) if (!e.k?.tapO && !(e.k?.sac && /creature|permanent/.test(e.k.sac.what) && field.some(q => q.blitz))) { if (e.ctr && !e.k) grind(); else attiva(e, p, e.multi ? 4 : 1); }
+
+    // Combattimento
+    const haste = quick || field.some(p => p.c.teamHaste), scarpe = field.some(p => p.c.equipHaste && attivo(p)), ready = (p      ) => !p.sick || p.c.haste || haste || scarpe && p.c === commander;
+    // Inneschi d'attacco: possono mettere in campo altre creature già attaccanti
+    const going = field.filter(p => isCreature(p.c) && !p.c.mana && !p.tapped && ready(p) && (p.c.power > 0 || p.c === commander));
+    if (going.length + tokens > 0) for (const { e, p } of [...triggers("onAttack")]) {
+      if (p && !attivo(p)) continue;
+      if (e.self && !(p && going.includes(p))) continue;
+      const n = !e.filter ? going.length + tokens : going.filter(g => matches(g.c, e.filter)).length + (e.filter.startsWith("non") || matches(commander, e.filter) ? tokens : 0);
+      if (n > 0) { const before = field.length; resolve(e, e.multi ? Math.min(n, 6) : 1, p?.c); for (const q of field.slice(before)) if (e.cheat) q.sick = false; }
+    }
+    const anthem = field.reduce((t, p) => t + (p.c.anthem ?? 0) + (p.c.anthemCount === undefined ? 0 : p.c.anthemCount ? field.filter(q => isCreature(q.c) && matches(q.c, p.c.anthemCount)).length : creatures()), 0) + team + pump;
+    const equip = field.reduce((t, p) => t + (attivo(p) ? p.c.equip ?? 0 : 0), 0), libera = field.some(p => p.c.equipEva && attivo(p)), tutte = field.some(p => p.c.teamEva), vola = (p      ) => !!p.c.evasive || tutte || libera && p === carrier;
+    const att = field.filter(p => isCreature(p.c) && !p.c.mana && !p.tapped && ready(p) && (p.c.power > 0 || equip > 0 || (p.plus ?? 0) > 0));
+    const paganti = field.filter(p => p.c.combatEn && energia >= p.c.combatEn && att.includes(p)); if (paganti.length) energia -= paganti[0].c.combatEn ;
+    const times = (veleno ? 4 : 1) * mult() * (forte || field.some(p => p.c.strike) ? 2 : 1) * (att.length && field.some(p => p.c.extraCombat && (!p.c.combatEn || p === paganti[0]) && (!isCreature(p.c) || att.includes(p))) ? 2 : 1);
+    const carrier = att.find(p => p.c === commander) ?? att.slice().sort((a, b) => Number(!!b.c.evasive) - Number(!!a.c.evasive) || b.c.power - a.c.power)[0];
+    let hit = 0, air = 0, ground = 0, cmdHit = 0;
+    for (const p of att) {
+      const raw = (p.c.doppio && !field.some(q => q.c.strike) && !forte ? 2 : 1) * Math.max(0, base(p) + (p.plus ?? 0) + anthem + (p === carrier ? equip : 0) + (p.c === commander ? spinta : 0)) * (p.c.infect ? 4 : 1);
+      if (vola(p)) air += raw; else ground += raw;
+      if (p.c === commander) cmdHit = raw;
+      let d = raw * (vola(p) ? 1 : GROUND);
+      if (d <= 0) continue;
+      hit += d; if (p.c === commander) cmdDmg += d;
+    }
+    if (haste) { tokens += freshTok; tokPow += freshPow; freshTok = freshPow = 0; }
+    if (tokens) hit += (tokPow + tokens * anthem) * (tutte ? 1 : GROUND);
+    hit *= times; cmdDmg += att.some(p => p.c === commander) ? cmdHit * (commander.evasive || tutte || libera ? 1 : GROUND) * (times - 1) : 0;
+    if (L.attack) { ground *= L.attack; air *= L.attack; }
+    if (table) hit = ground + air + tokPow + tokens * anthem > 0 ? table.combat((ground + tokPow + tokens * anthem) * times, air * times, cmdHit * times, att.length + tokens) : 0; else dmg += hit;
+    log?.(`attacco: danno ${hit.toFixed(1)}, totale ${dmg.toFixed(0)}/120; creature ${field.filter(p => isCreature(p.c)).length}, gettoni ${tokens + freshTok}; in campo: ${field.map(p => p.c.name).join("; ")}`);
+    if (hit > 0 && carrier) { const cu = field.filter(p => p.c.curiosa).length; if (cu) draw(cu); }
+    if (hit > 0) for (const { e, p } of [...triggers("onHit")]) if (p && !attivo(p)) continue; else if (e.multi) { const n = Math.min(8, Math.round((att.filter(a => matches(a.c, e.filter)).length + (!e.filter || e.filter.split("|").some(w => tokTipi.has(w)) ? tokens : 0)) * (tutte ? 1 : GROUND))); if (n) resolve(e, n); } else if (p && att.includes(p) || p && !isCreature(p.c)) resolve(e);
+    if (vinto) return done(false);
+    // Morti: con uno sbocco di sacrificio si sfrutta qualche creatura per turno
+    if (field.some(p => p.c.sac) && creatures() > 1) { const n = Math.min(3, creatures() - 1); for (const { e } of [...triggers("onDeath")]) if (!e.self) resolve(e, n); const k = Math.min(n, tokens); if (k) { tokPow -= tokPow / tokens * k; tokens -= k; } }
+    fineBlitz(); if (vinto) return done(false);
+    if (temp) { const k = Math.min(temp, tokens); if (k) { tokPow -= tokPow / tokens * k; tokens -= k; } temp = 0; }
+    // Chi si tappa per un costo lo fa dopo l'attacco
+    for (const p of field) if (isCreature(p.c) && !p.c.mana && ready(p) && p.c.power > 0) p.tapped = p.tapped || p.used; tokTap = Math.max(tokTap, tokens);
+    for (const { e, p } of daTappare) if (e.k?.tapO && (!p || field.includes(p))) attiva(e, p, 2);
+    if (!table && (dmg >= LIFE || cmdDmg >= CMD_DAMAGE)) return done(false);
+    { const fine = otherTurns(); if (fine) return fine; }
+    while (hand.length > 7) { let i = 0, w = Infinity; hand.forEach((c, j) => { const v = inCombo.has(c.oid) || c === deck.partner ? 50 : c.land ? (lands.length < 6 ? 6 : 0) : value(c, turn) + (c.interaction ? 4 : 0); if (v < w) { w = v; i = j; } }); bury(hand[i]); hand.splice(i, 1); }
+    return null;
+  }
+  /** Una creatura muore: scattano i suoi effetti e quelli degli altri, poi eventualmente torna (Mikaeus). */
+  function muore(p      ) {
+    if (!field.includes(p)) return;
+    const l = [...triggers("onDeath")].filter(({ e, p: q }) => !e.self || q === p), torna = !p.tornato && p.c !== commander && !p.c.types.includes("human") && field.some(q => q !== p && q.c.undyingAll);
+    drop(p); if (p.blitz) draw(1);
+    for (const { e } of l) resolve(e, 1, p.c);
+    if (torna && !L.grave) { const i = yard.indexOf(p.c); if (i >= 0) { yard.splice(i, 1); if (!yard.some(y => y.oid === p.c.oid)) grave.delete(p.c.oid); enter(p.c); const n = field.findLast(q => q.c === p.c); if (n) { n.tornato = true; n.plus = 1; } } }
+  }
+  /** Fine turno: le creature giocate con blitz si sfruttano per i sacrifici, poi muoiono. */
+  function fineBlitz() {
+    const bl = field.filter(p => p.blitz); if (!bl.length) return;
+    for (const { e, p } of [...triggers("turn")]) if (e.k?.sac && /creature|permanent/.test(e.k.sac.what) && e.cost !== undefined && (!p || field.includes(p))) attiva(e, p, Math.min(4, bl.length));
+    for (const p of bl) muore(p);
+  }
+  function drop(p      ) {
+    const i = field.indexOf(p); if (i < 0) return;
+    field.splice(i, 1);
+    if (isCreature(p.c)) ctr = Math.max(0, ctr - 1);
+    if (p.c === commander) { cmdIn = false; cmdTax += 2; for (const q of field) q.on = false; } else bury(p.c);
+  }
+  return {
+    takeTurn, creatures, drop,
+    finish: () => { turn = MAX_TURNS + 1; return done(false); },
+    perms: () => field, tokens: () => tokens + freshTok, tokenPower: () => tokPow + freshPow,
+    wipe: () => { for (const p of field.filter(p => isCreature(p.c))) drop(p); tokens = freshTok = tokPow = freshPow = 0; },
+    /** Perde n creature in combattimento: prima i gettoni, poi quelle meno preziose. */
+    lose: (n        ) => {
+      const k = Math.min(n, tokens); if (k) { tokPow -= tokPow / tokens * k; tokens -= k; }
+      const c = field.filter(p => isCreature(p.c) && p.c !== commander && !p.c.mana && !inCombo.has(p.c.oid)).sort((a, b) => value(a.c, 9) - value(b.c, 9));
+      for (let i = 0; i < n - k && i < c.length; i++) drop(c[i]);
+    },
+    worth: (p      ) => value(p.c, 9) + (p.c === commander ? 5 : 0) + (inCombo.has(p.c.oid) ? 6 : 0),
+    /** Prova a rispondere: contromagia, oppure rimozione istantanea se c'è una creatura da colpire. */
+    answer: (hasCreature         ) => { const c = hand.find(c => c.interaction === "risposta" && canAnswer(c)) ?? (hasCreature ? hand.find(c => c.interaction === "rimozione" && c.types.includes("instant") && canAnswer(c)) : undefined); if (!c) return react(hasCreature, true); spend(c); return true; },
+    /** Turni extra guadagnati nel turno appena finito. */
+    extra: () => { const b = Math.min(bonus, 3); bonus = 0; return b; },
+    /** Salva una minaccia dalla rimozione con una magia di protezione. */
+    protect: () => { if (field.some(p => p.c.shield && attivo(p)) && rand() < 0.7) return true; const c = hand.find(c => c.prot && canAnswer(c)); if (!c) return false; spend(c); return true; },
+    taxes: () => field.flatMap(p => p.c.tax ? [p.c.tax] : []),
+  };
+}
+                                           
+
+function play(deck      , rand              )             {
+  const s = seat(deck, rand);
+  for (let t = 1; t <= MAX_TURNS; t++) for (let k = 1; k > 0; k--) { const r = s.takeTurn(t); if (r) return r; k += s.extra(); }
+  return s.finish();
+}
+
+                                                                                                                                                                                                                                           
+
+function simulate(deck      , games = 10000, seed = 1)         {
+  const r = rng(seed), res               = [];
+  for (let i = 0; i < games; i++) res.push(play(deck, r));
+  const t = res.map(x => x.turn).sort((a, b) => a - b), avg = (f                           ) => res.reduce((s, x) => s + f(x), 0) / games;
+  const mean = avg(x => x.turn), q = (p        ) => t[Math.min(games - 1, Math.floor(p * games))];
+  const won = res.filter(x => x.turn <= MAX_TURNS).length;
+  return { games, median: q(0.5), p25: q(0.25), p75: q(0.75), mean, sd: Math.sqrt(avg(x => (x.turn - mean) ** 2)), closed: won / games,
+    by: Array.from({ length: MAX_TURNS }, (_, i) => t.filter(x => x <= i + 1).length / games), combo: won ? res.filter(x => x.byCombo).length / won : 0,
+    commander: avg(x => x.commanderTurn), ready: avg(x => x.ready), manaT4: avg(x => x.manaT4), seen: avg(x => x.seen), modeled: deck.cards.filter(c => c.modeled).length + Number(deck.commander.modeled) };
+}
+
+// 1
+// Partita a più giocatori: ogni mazzo sviluppa il proprio piano, ma gli altri possono fermarlo.
+                                       
+
+
+const POD_TURNS = 25;
+                                                                                                               
+
+function playPod(decks        , rand              )            {
+  const n = decks.length, life = Array(n).fill(40), cmd = decks.map(() => Array(n).fill(0)), alive = Array(n).fill(true);
+  const tapped = Array(n).fill(0);              // creature che hanno attaccato: non possono bloccare fino al turno successivo
+  let stopped = 0; const seats         = [];
+  const foes = (i        ) => seats.map((_, j) => j).filter(j => j !== i && alive[j]);
+  const power = (j        ) => seats[j].perms().reduce((s, p) => s + seats[j].worth(p), 0) + seats[j].tokenPower();
+  const body = (j        ) => seats[j].perms().reduce((s, p) => s + (p.c.types.includes("creature") ? p.c.power : 0), 0) + seats[j].tokenPower();
+  const check = () => { for (let j = 0; j < n; j++) if (alive[j] && (life[j] <= 0 || cmd[j].some((d        ) => d >= 21))) alive[j] = false; };
+  const creature = (o        , i        ) => decks[i].commander.oid === o ? true : decks[i].cards.some(c => c.oid === o && c.types.includes("creature"));
+  const table = (i        )        => ({
+    drain: t => { const f = foes(i); for (const j of f) life[j] -= t / 3; },
+    combat: (ground, air, c, attackers) => {
+      const f = foes(i); if (!f.length) return 0;
+      const tot = f.reduce((s, j) => s + power(j), 1);
+      // Si colpisce chi si può eliminare; altrimenti chi è più scoperto, con un occhio a chi è più minaccioso
+      const through = (j        ) => { const b = Math.max(0, seats[j].creatures() - tapped[j]), size = b ? body(j) / seats[j].creatures() : 0, mine = (ground + air) / Math.max(1, attackers); return air + ground * (1 - Math.min(0.9, b / Math.max(1, attackers) * 0.7 * Math.min(1.8, Math.max(0.5, size / Math.max(1, mine))))); };
+      const j = f.find(j => through(j) >= life[j]) ?? f.map(j => ({ j, v: (through(j) + 1) * (0.6 + power(j) / tot + rand() * 0.6) })).sort((a, b) => b.v - a.v)[0].j, d = through(j);
+      life[j] -= d; cmd[j][i] += c * (ground + air ? d / (ground + air) : 0);
+      // Scambi in combattimento: chi blocca elimina parte degli attaccanti e perde qualche creatura
+      const b = Math.max(0, seats[j].creatures() - tapped[j]), fight = Math.min(b, attackers), sz = b ? body(j) / seats[j].creatures() : 0, me = (ground + air) / Math.max(1, attackers);
+      tapped[i] = attackers;
+      seats[i].lose(Math.round(fight * 0.5 * Math.min(1.2, sz / Math.max(1, me)))); seats[j].lose(Math.round(fight * 0.35 * Math.min(1.2, me / Math.max(1, sz))));
+      return d;
+    },
+    stopped: k => { const c = k.cards.some(o => creature(o, i)); 
+      for (const j of foes(i)) if (seats[j].answer(c)) { if (seats[i].answer(false)) continue; stopped++; return true; }    // chi tenta la combo può proteggerla
+      return false; },
+    remove: () => {
+      let best                                           = null;
+      for (const j of foes(i)) for (const p of seats[j].perms()) { const w = seats[j].worth(p); if (w > (best?.w ?? 7)) best = { j, p, w }; }
+      if (!best) return false; if (!seats[best.j].protect()) seats[best.j].drop(best.p); return true;
+    },
+    sweep: mine => { const m = Math.max(0, ...foes(i).map(j => seats[j].creatures())); if (m < mine + 3) return false; for (const s of seats) s.wipe(); return true; },
+    limits: () => sumTax([...foes(i).flatMap(j => seats[j].taxes()), ...(seats[i]?.taxes().filter(t => t.both) ?? [])]),
+  });
+  for (let i = 0; i < n; i++) seats.push(seat(decks[i], rand, table(i)));
+  for (let t = 1; t <= POD_TURNS; t++) for (let i = 0; i < n; i++) {
+    if (!alive[i]) continue;
+    tapped[i] = 0;
+    for (let k = 1; k > 0; k--) { const r = seats[i].takeTurn(t); if (r) return { winner: i, turn: t, by: "combo", stopped }; k += seats[i].extra(); check(); }
+    if (!foes(i).length) return { winner: i, turn: t, by: "danno", stopped };
+  }
+  return { winner: -1, turn: POD_TURNS, by: "nessuno", stopped };
+}
+
+/** Turno in cui il primo di tre avversari vince, con o senza il mazzo in esame che cerca di fermarli. */
+function firstWin(deck             , foes        , rand              , seeds          , max = 16)         {
+  const seats         = [], none        = { drain() {}, combat: () => 0, stopped: () => false, remove: () => false, sweep: () => false, limits: () => ({}) };
+  const dmg = foes.map(() => 0), creature = (d      , o        ) => [d.commander, ...d.cards].some(c => c.oid === o && c.types.includes("creature"));
+  let me              = null;
+  if (deck) me = seat({ ...deck, combos: [] }, rand, { ...none,
+    limits: () => sumTax(me ? me.taxes().filter(t => t.both) : []),
+    remove: () => { let b                                         = null; for (const s of seats) for (const p of s.perms()) { const w = s.worth(p); if (w > (b?.w ?? 7)) b = { s, p, w }; } if (!b) return false; if (!b.s.protect()) b.s.drop(b.p); return true; },
+    sweep: mine => { if (!seats.length || Math.max(...seats.map(s => s.creatures())) < mine + 3) return false; for (const s of seats) s.wipe(); me .wipe(); return true; } });
+  // Ogni avversario ha il suo seme: con e senza il mazzo in esame pesca le stesse carte
+  foes.forEach((d, i) => seats.push(seat(d, rng(seeds[i]), { ...none, limits: () => sumTax(me ? me.taxes() : []), drain: t => { dmg[i] += t; }, combat: (g, a) => { const x = a + g * 0.6; dmg[i] += x; return x; }, stopped: k => !!me && me.answer(k.cards.some(o => creature(d, o))) })));
+  for (let t = 1; t <= max; t++) { me?.takeTurn(t); for (let i = 0; i < seats.length; i++) if (seats[i].takeTurn(t) || dmg[i] >= 120) return t; }
+  return max + 1;
+}
+/** Rallentamento: di quanti turni il mazzo ritarda in media la prima vittoria avversaria. */
+function slowdown(deck      , panel        , games = 400, seed = 9)         {
+  const r = rng(seed); let s = 0;
+  for (let i = 0; i < games; i++) {
+    const f         = []; while (f.length < 3) { const d = panel[Math.floor(r() * panel.length)]; if (!f.includes(d)) f.push(d); }
+    const seeds = f.map(() => Math.floor(r() * 1e9)), k = Math.floor(r() * 1e9);
+    s += firstWin(deck, f, rng(k), seeds) - firstWin(null, f, rng(k), seeds);
+  }
+  return s / games;
+}
+
+/** Forza relativa dai risultati: modello di Plackett-Luce sul vincitore, con qualche partita fittizia per stabilità. */
+function ratings(n        , games                                       , prior = 4, rounds = 200)           {
+  let g           = Array(n).fill(1);
+  const wins = Array(n).fill(prior / 2);
+  for (const x of games) if (x.winner >= 0) wins[x.winner]++; else for (const i of x.seats) wins[i] += 1 / x.seats.length;
+  for (let r = 0; r < rounds; r++) {
+    const den = g.map(v => prior / (v + 1));
+    for (const x of games) { const s = 1 / x.seats.reduce((a, i) => a + g[i], 0); for (const i of x.seats) den[i] += s; }
+    g = wins.map((w, i) => w / den[i]);
+    const m = Math.exp(g.reduce((a, v) => a + Math.log(v), 0) / n); g = g.map(v => v / m);
+  }
+  return g.map(Math.log);
+}
+
+// 2
+// Dalla simulazione a una stima di forza sulla scala dei bracket (1-5).
+// La lista dei Game Changers e il prezzo NON entrano nella stima: i limiti delle regole si mostrano a parte.
+                                       
+                                       
+
+const FEATURES = ["velocità", "partite chiuse entro il turno 7", "risposte pronte", "costo medio", "mana veloce", "tutor utili", "combo", "rallentamento da tax", "costo per lentezza"]         ;
+/** tax: di quanti turni le carte di blocco ritardano la prima vittoria avversaria (vedi slowdown in pod.ts). */
+function features(d      , r        , tax = 0)           {
+  const all = d.partner ? [...d.cards, d.partner] : d.cards, s = all.filter(c => !c.types.includes("land")), combo = new Set(d.combos.filter(c => c.kind !== "loop" && !c.aux).map((c, i) => c.fam ?? i)).size;
+  const costo = s.reduce((t, c) => t + c.cmc, 0) / Math.max(1, s.length);
+  return [r.mean, r.by[6], r.ready, costo,
+    s.filter(c => (c.mana || c.ritual) && c.cmc <= 1 && !c.types.includes("creature")).length,
+    combo ? s.filter(c => c.tutor || c.effects.some(e => e.tutor || e.hulk)).length : 0,      // un tutor vale solo se c'è qualcosa di decisivo da cercare
+    Math.log1p(combo),
+    tax,
+    (costo - 2.7) * (r.mean - 9)];          // un mazzo costoso ma veloce non va penalizzato come uno costoso e lento
+}
+                                                                                               
+
+/** Regressione lineare con regolarizzazione (ridge), pesata. */
+function fit(X            , y          , weight          , lambda = 2)        {
+  const W = weight.reduce((a, b) => a + b, 0), k = X[0].length, avg = (f                       ) => X.reduce((s, _, i) => s + weight[i] * f(i), 0) / W;
+  const mean = Array.from({ length: k }, (_, j) => avg(i => X[i][j])), sd = mean.map((m, j) => Math.sqrt(avg(i => (X[i][j] - m) ** 2)) || 1), bias = avg(i => y[i]);
+  const Z = X.map(r => r.map((v, j) => (v - mean[j]) / sd[j]));
+  const A = mean.map((_, a) => [...mean.map((_, b) => Z.reduce((s, z, i) => s + weight[i] * z[a] * z[b], 0) + (a === b ? lambda : 0)), Z.reduce((s, z, i) => s + weight[i] * z[a] * (y[i] - bias), 0)]);
+  for (let c = 0; c < k; c++) {
+    let p = c; for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < k; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let j = c; j <= k; j++) A[r][j] -= f * A[c][j]; }
+  }
+  return { mean, sd, w: A.map((r, i) => r[k] / r[i]), bias, err: 0 };
+}
+/** Mazzi tax/stax: su 11 votati con 9 o più carte di blocco l'errore medio resta circa 0,47 (0,28 con al massimo due). */
+const blocco = (d      ) => d.cards.filter(c => c.stax && !c.types.includes("land")).length;
+const pocoAffidabile = (d      ) => blocco(d) >= 9;
+const predict = (m       , x          ) => Math.min(5, Math.max(1, m.bias + x.reduce((s, v, j) => s + m.w[j] * (v - m.mean[j]) / m.sd[j], 0)));
+const bracket = (v        ) => Math.min(5, Math.max(1, Math.round(v)));
+
+// 3
+// Bracket minimo secondo le regole Wizards del 14/12/2026 (beta). Indipendente dalla stima di forza.
+                                       
+                                        
+// Le cinque categorie ufficiali: https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026
+const CATEGORIE                           = {
+  mana: ["Ancient Tomb", "Chrome Mox", "Gaea's Cradle", "Gemstone Caverns", "Grim Monolith", "Lion's Eye Diamond", "Mana Vault", "Mishra's Workshop", "Mox Amber", "Mox Diamond", "Mox Opal", "Serra's Sanctum"],
+  tutor: ["Crop Rotation", "Demonic Consultation", "Demonic Tutor", "Enlightened Tutor", "Entomb", "Gamble", "Gifts Ungiven", "Imperial Seal", "Intuition", "Mystical Tutor", "Natural Order", "Survival of the Fittest", "Tainted Pact", "Vampiric Tutor", "Worldly Tutor"],
+  risorse: ["Bolas's Citadel", "Field of the Dead", "Griselbrand", "Jeska's Will", "Mana Drain", "Necropotence", "Rhystic Study", "Seedborn Muse", "Smothering Tithe", "Sylvan Primordial", "The One Ring"],
+  disturbo: ["Aura Shards", "Braids, Cabal Minion", "Cyclonic Rift", "Drannith Magistrate", "Farewell", "Fierce Guardianship", "Force of Will", "Glacial Chasm", "Grand Arbiter Augustin IV", "Humility", "Narset, Parter of Veils", "Notion Thief", "Opposition Agent", "Orcish Bowmasters", "Teferi's Protection", "Tergrid, God of Fright", "The Tabernacle at Pendrell Vale"],
+  combo: ["Ad Nauseam", "Displacer Kitten", "Thassa's Oracle", "Underworld Breach"],
+};
+const DI = new Map(Object.entries(CATEGORIE).flatMap(([k, l]) => l.map(n => [n, k]         )));
+/** Categoria di un Game Changer; "altro" se la lista di Scryfall è più nuova di questa. */
+const categoria = (c                                ) => c.gc ? DI.get(c.name.split(" // ")[0]) ?? "altro" : "";
+const FAST = new Set(CATEGORIE.mana);
+function floor(d      ) {
+  const all = [d.commander, ...(d.partner ? [d.partner] : []), ...d.cards]            ;
+  const gc = all.filter(c => c.gc), fast = gc.filter(c => FAST.has(c.name)), two = d.combos.filter(k => k.cards.length === 2 && k.kind !== "loop" && k.kind !== "pay"), turns = all.filter(c => c.extraTurn), mld = all.filter(c => c.mld && c.name !== "Liliana, Dreadhorde General");   // Liliana colpisce ogni tipo di permanente, non solo le terre
+  let min = 1; const why           = [];
+  const need = (b        , w        ) => { if (b > 1) why.push(`${w} (almeno ${b})`); min = Math.max(min, b); };
+  if (gc.length) need(gc.length > 6 ? 5 : gc.length > 3 ? 4 : 3, `${gc.length} Game Changers`);
+  if (fast.length) need(fast.length > 3 ? 5 : 4, `${fast.length} fast mana`);
+  // Queste dipendono dall'intenzione di chi gioca: si segnalano, ma non decidono il minimo
+  const warn           = [];
+  if (two.length) warn.push(`${two.length} combo a due carte: se volute, dal bracket 4 in su`);
+  if (turns.length > 1) warn.push(`${turns.length} carte con turni extra: se usate in sequenza, dal bracket 4 in su`);
+  if (mld.length) warn.push(`possibile blocco di massa delle terre (${mld.map(c => c.name).join(", ")}): solo bracket 5`);
+  return { min, why, warn, gc: gc.length, fast: fast.length, two: two.length, turns: turns.length, mld: mld.map(c => c.name), cards: { gc: gc.map(c => c.oid), fast: fast.map(c => c.oid), two: two.map(k => k.cards), turns: turns.map(c => c.oid), mld: mld.map(c => c.oid) } };
+}
+
+// 4
+// Legge una decklist in testo ("1 Nome carta" per riga, comandante per primo).
+                                                    
+                                                                                                                    
+                                                                                                  
+/** Sostituisce i requisiti generici con le carte del mazzo che li soddisfano (al massimo tre versioni). */
+function concrete(k         , all          , req                          )          {
+  let out          = [{ cards: k.cards, zones: k.zones, mana: k.mana, kind: k.kind, ...(k.n !== undefined ? { n: k.n } : {}), ...(k.pay ? { pay: k.pay } : {}), ...(k.aux ? { aux: 1 } : {}), ...(k.cre ? { cre: k.cre } : {}), ...(k.pronti ? { pronti: k.pronti } : {}), ...(k.mano ? { mano: k.mano } : {}), ...(k.fam ? { fam: k.fam } : {}) }];
+  for (const [i, r] of (k.req ?? []).entries()) { const s = req.get(r), ok = s ? [...new Map(all.filter(c => s.has(c.oid)).map(c => [c.oid, c])).values()].sort((a, b) => a.cmc - b.cmc) : []; out = out.flatMap(o => ok.filter(c => !o.cards.includes(c.oid)).slice(0, k.tutte ? 9 : 3).map(c => ({ ...o, cards: [...o.cards, c.oid], zones: [...o.zones, k.rz?.[i] ?? "B"] }))); }
+  return out.slice(0, k.tutte ? 40 : 3);
+}
+/** Nome senza accenti, apostrofi tipografici e differenze di maiuscole. */
+const chiave = (s        ) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019\u02bc`´]/g, "'").replace(/[\u2013\u2014]/g, "-").toLowerCase().replace(/æ/g, "ae").replace(/\s*\/+\s*/g, " // ").replace(/\s+/g, " ").trim();
+class Db {
+  byName = new Map                ();
+  combos           ;
+  /** Requisito generico -> carte che lo soddisfano (data/requisiti.json). */
+  req                          ;
+  /** alias: nomi stampati alternativi (versioni a tema, retro delle carte doppie) -> oid */
+  constructor(cards          , combos           , alias                         = {}, requisiti                           = {}) {
+    this.req = new Map(Object.entries(requisiti).map(([n, l]) => [n, new Set(l)]));
+    this.combos = combos;
+    for (const c of cards) { this.byName.set(chiave(c.name), c); }
+    for (const c of cards) { const f = chiave(c.name).split(" // ")[0]; if (!this.byName.has(f)) this.byName.set(f, c); }
+    const id = new Map(cards.map(c => [c.oid, c]));
+    for (const [n, o] of Object.entries(alias)) { const c = id.get(o); if (c && !this.byName.has(n)) this.byName.set(n, c); }
+  }
+  parse(text        )                                                                           {
+    const unknown           = [], cards           = [];
+    let section = "", inCmd = 0;                  // sezioni come "~~Commanders~~" o "Commander:"
+    for (const riga of text.replace(/\r/g, "").split("\n")) {
+      // Moxfield, Archidekt e simili aggiungono foil, categorie ed etichette: "1x Sol Ring (c21) 263 *F* [Ramp] ^Have,#0a0^"
+      const raw = riga.replace(/\s*\^[^^]*\^/g, "").replace(/\s*\[[^\]]*\]/g, "").replace(/\s*\*[A-Z]+\*/gi, "").replace(/\s+#.*$/, "");
+      if (/^\s*(\/\/|#)/.test(riga)) continue;
+      const m = raw.trim().match(/^(?:(\d+)x?\s+)?(.+?)(?:\s+\([A-Z0-9]+\).*)?$/i);
+      if (!m || !raw.trim()) continue;
+      const h = raw.toLowerCase().replace(/[^a-z]/g, "");
+      if (/^(commanders?|mainboard|deck|decklist|main|sideboard|maybeboard|tokens|companion|stickers|attractions)$/.test(h) && !/^\d/.test(raw.trim())) { section = h; continue; }
+      if (/sideboard|maybeboard|tokens|companion|stickers|attractions/.test(section)) continue;
+      // Le carte doppie arrivano come "A // B", "A / B" (Moxfield) o solo "A"
+      const nome = chiave(m[2]), c = this.byName.get(nome) ?? this.byName.get(nome.split(" // ")[0]);
+      if (!c) { unknown.push(m[2]); continue; }
+      for (let i = 0; i < Number(m[1] ?? 1); i++) { if (section.startsWith("commander")) cards.splice(inCmd++, 0, c); else cards.push(c); }
+    }
+    if (!cards.length) return { deck: null, unknown, count: 0 };
+    const [commander, ...rest] = cards, partner = inCmd === 2 ? rest.shift() : undefined, ids = new Set(cards.map(c => c.oid));
+    // Un ciclo senza vincita diretta conta solo se il mazzo ha una carta che toglie vita a ogni ripetizione
+    const paga = new Set(cards.flatMap(c => c.effects.filter(e => e.drain).map(e => e.on          )));
+    const tutte = this.combos.filter(k => k.cards.every(o => ids.has(o)) && (!k.must || k.must.every(o => o === commander.oid || o === partner?.oid))), vince = (k         ) => k.kind !== "loop" && (k.kind !== "pay" || k.pay .some(p => paga.has(p))), vere = (l           ) => { const viste = new Set        (); return l.flatMap(k => k.req ? concrete(k, cards, this.req) : [k]).filter(k => { const f = k.cards.slice().sort().join(); return viste.has(f) ? false : !!viste.add(f); }); };
+    return { deck: { commander, partner, cards: rest, combos: vere(tutte.filter(vince)) }, unknown, count: cards.length, cicli: vere(tutte.filter(k => !vince(k))) };
+  }
+}
+
+let db,X,panel;
+let TT;const apriGz=async b64=>{const b=typeof b64==="string"?Uint8Array.from(atob(b64),c=>c.charCodeAt(0)):new Uint8Array(b64);if(b[0]!==31)return JSON.parse(new TextDecoder().decode(b));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text())};
+const pronte=async b64=>{X=await apriGz(b64);X.K.forEach((k,i)=>k.n=i);db=new Db(X.C,X.K,X.A,X.Q);panel=X.avversari.map(t=>db.parse(t).deck);postMessage({pronto:X.C.length})};
+const capo=c=>c.types.includes("legendary")&&(c.types.includes("creature")||c.types.includes("vehicle")||c.types.includes("spacecraft")||c.types.includes("background"))||c.types.includes("planeswalker");
+const somma100=u=>u.reduce((s,c)=>s+(c.ok?c.q:0),0);
+const funzione=c=>c.types.includes("land")?"Terre":c.interaction?"Risposte":c.tax?"Blocco degli avversari":c.tutor||c.effects.some(e=>e.tutor)?"Ricerca nel mazzo":c.mana||c.ritual||c.reduce||c.extraLand||c.effects.some(e=>e.lands||e.treasure)?"Mana":c.effects.some(e=>e.draw)?"Pescata":"Piano del mazzo";
+onmessage=async({data:m})=>{try{
+ if(m.dati){TT=m.testi;return await pronte(m.dati)}
+ const p=db.parse(m.testo);if(!p.deck)return postMessage({errore:"Non ho riconosciuto nessuna carta. Controlla che ci sia una carta per riga, con il nome in inglese."});
+ const all=[p.deck.commander,p.deck.partner,...p.deck.cards].filter(Boolean),sez=/^\W*commanders?\W*$/im.test(m.testo),capi=[...new Set(all.filter(capo).map(c=>c.name))];
+ let deck=p.deck,cicli=p.cicli;
+ if(m.c1){const l=all.slice(),via=n=>{const i=l.findIndex(c=>c.name===n);return i<0?undefined:l.splice(i,1)[0]},a=via(m.c1),b=m.c2?via(m.c2):undefined;
+  const ord=["~~Commanders~~",a.name,...(b?[b.name]:[]),"~~Mainboard~~",...l.map(c=>c.name)].map(x=>x.startsWith("~~")?x:"1 "+x).join("\n");const q=db.parse(ord);deck=q.deck;cicli=q.cicli}
+ else if(!sez&&!capo(all[0]))return postMessage({scegli:capi,errore:"Non capisco quale sia il comandante: sceglilo qui sopra e valuta di nuovo."});
+ const err=[];if(p.unknown.length)err.push("Carte non riconosciute: "+p.unknown.join(", ")+".");if(p.count!==100)err.push(`Il mazzo ha ${p.count} carte riconosciute invece di 100.`);
+ const ci=new Set([...deck.commander.ci,...(deck.partner?.ci??"")]),fuori=[...new Set(deck.cards.filter(c=>[...c.ci].some(x=>!ci.has(x))).map(c=>c.name))],band=[...new Set(all.filter(c=>!c.legal).map(c=>c.name))];
+ if(fuori.length)err.push(`Fuori dai colori di ${deck.commander.name.split(" // ")[0]}: ${fuori.slice(0,8).join(", ")}${fuori.length>8?` e altre ${fuori.length-8}`:""}.`);if(band.length)err.push("Bandite in Commander: "+band.join(", ")+".");
+ if(p.unknown.length>5||p.count<90||p.count>110||fuori.length>8)return postMessage({errore:(fuori.length>8?`Ho preso come comandante ${deck.commander.name.split(" // ")[0]}. Se non è giusto, sceglilo qui sopra e riprova. `:"")+err.join(" "),scegli:capi,attuale:deck.commander.name});
+ postMessage({passo:"Gioco 4.000 partite"});const r=simulate(deck,4000,1);
+ postMessage({passo:"Lo metto contro tre mazzi veloci"});const noT=c=>c.tax?{...c,tax:undefined}:c,rit=slowdown(deck,panel,400),tax=deck.cards.some(c=>c.tax)||deck.commander.tax?rit-slowdown({...deck,commander:noT(deck.commander),cards:deck.cards.map(noT)},panel,400):0;
+ const x=features(deck,r,tax),M=X.modello,s=predict(M,x),f=floor(deck),b=Math.min(5,Math.max(1,Math.round(s))),nm=o=>all.find(c=>c.oid===o)?.name;
+ const diff=x.map((v,i)=>({f:FEATURES[i],d:M.w[i]*(v-X.medie[b-1][i])/M.sd[i]}));
+ const ord={win:0,combat:1,engine:2,pay:3},cs=deck.combos.filter(k=>k.kind!=="loop").sort((a,c)=>ord[a.kind]-ord[c.kind]||a.cards.length-c.cards.length),qc=new Map();for(const k of cs)for(const o of k.cards)qc.set(o,(qc.get(o)||0)+1);
+ if(typeof TT==="string"){try{TT=await apriGz(TT)}catch{TT=[]}}
+ const visti=new Set(),dice=k=>({t:k.kind,c:k.cards.map(nm),x:TT?.[k.n],n:k.n}),unica=k=>{const f=k.cards.slice().sort().join();return visti.has(f)?false:visti.add(f)};
+ const U=new Map(),capis=[deck.commander,deck.partner].filter(Boolean);for(const c of [...capis,...deck.cards]){const e=U.get(c.oid);if(e)e.q++;else U.set(c.oid,{n:c.name,q:1,cmd:capis.includes(c)?1:0,mv:c.cmc,ty:c.types,tl:c.v?.t||"",co:c.v?.co||"",k:c.v?.k||"",p:c.v?.p||0,r:c.v?.r||0,i:c.v?.i||"",gc:categoria(c),f:funzione(c),cb:qc.get(c.oid)||0,ok:c.modeled||qc.has(c.oid)?1:0})}
+ postMessage({ok:{nome:capis.map(c=>c.name),s,b,min:f.min,why:f.why,warn:f.warn,med:r.median,a:r.p25,z:r.p75,t7:r.by[6],k:r.combo*r.closed,pr:r.ready,mod:somma100([...U.values()]),rit,tax,err,bl:pocoAffidabile(deck),nk:cs.length,diff,capi,combo:cs.filter(unica).slice(0,300).map(dice),cicli:cicli.filter(unica).slice(0,60).map(dice),e:M.err,carte:[...U.values()]}});
+}catch(e){postMessage({errore:"Qualcosa è andato storto durante il calcolo: "+e.message})}};
+</script>
+<script>
+const FILE={"d":"dati/4537030c86/","b":3184931,"p":500},ESEMPI=[["Krenko","Commanders\n1 Krenko, Mob Boss\nMainboard\n1 Sol Ring\n1 Arcane Signet\n1 Ruby Medallion\n1 Fire Diamond\n1 Mind Stone\n1 Thought Vessel\n1 Goblin Sledder\n1 Brightstone Ritual\n1 Goblin Chieftain\n1 Goblin King\n1 Goblin Warchief\n1 Goblin Matron\n1 Goblin Ringleader\n1 Goblin Recruiter\n1 Goblin Lackey\n1 Goblin Piledriver\n1 Goblin Rabblemaster\n1 Legion Warboss\n1 Goblin Instigator\n1 Mogg War Marshal\n1 Beetleback Chief\n1 Siege-Gang Commander\n1 Goblin Trashmaster\n1 Goblin Cratermaker\n1 Goblin Bushwhacker\n1 Goblin Bombardment\n1 Pashalik Mons\n1 Battle Cry Goblin\n1 Hobgoblin Bandit Lord\n1 Conspicuous Snoop\n1 Goblin Dark-Dwellers\n1 Muxus, Goblin Grandee\n1 Rundvelt Hordemaster\n1 Impact Tremors\n1 Purphoros, God of the Forge\n1 Shared Animosity\n1 Coat of Arms\n1 Vanquisher's Banner\n1 Hordeling Outburst\n1 Krenko's Command\n1 Dragon Fodder\n1 Empty the Warrens\n1 Quest for the Goblin Lord\n1 Lightning Greaves\n1 Swiftfoot Boots\n1 Skullclamp\n1 Throne of the God-Pharaoh\n1 Idol of Oblivion\n1 Lightning Bolt\n1 Chaos Warp\n1 Abrade\n1 Vandalblast\n1 Blasphemous Act\n1 Tarfire\n1 Deflecting Swat\n1 Light Up the Stage\n1 Faithless Looting\n1 Wheel of Fortune\n1 Reckless Impulse\n1 Wrenn's Resolve\n1 Mana Geyser\n1 Jeska's Will\n1 Outpost Siege\n1 Castle Embereth\n1 Den of the Bugbear\n1 Hanweir Battlements\n1 War Room\n1 Goblin Burrows\n1 Myriad Landscape\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain\n1 Mountain"],["Meren of Clan Nel Toth","Commanders\n1 Meren of Clan Nel Toth\nMainboard\n1 Sol Ring\n1 Arcane Signet\n1 Golgari Signet\n1 Sakura-Tribe Elder\n1 Wood Elves\n1 Farhaven Elf\n1 Springbloom Druid\n1 Llanowar Elves\n1 Elves of Deep Shadow\n1 Nature's Lore\n1 Cultivate\n1 Solemn Simulacrum\n1 Yavimaya Elder\n1 Viscera Seer\n1 Carrion Feeder\n1 Woe Strider\n1 Yahenni, Undying Partisan\n1 Altar of Dementia\n1 High Market\n1 Phyrexian Tower\n1 Blood Artist\n1 Zulaport Cutthroat\n1 Bastion of Remembrance\n1 Pitiless Plunderer\n1 Grim Haruspex\n1 Midnight Reaper\n1 Morbid Opportunist\n1 Grave Pact\n1 Dictate of Erebos\n1 Skullclamp\n1 Moldervine Reclamation\n1 Reassembling Skeleton\n1 Bloodghast\n1 Eternal Witness\n1 Spore Frog\n1 Plaguecrafter\n1 Fleshbag Marauder\n1 Merciless Executioner\n1 Shriekmaw\n1 Ravenous Chupacabra\n1 Reclamation Sage\n1 Acidic Slime\n1 Gray Merchant of Asphodel\n1 Massacre Wurm\n1 Avenger of Zendikar\n1 Sheoldred, Whispering One\n1 Craterhoof Behemoth\n1 Stitcher's Supplier\n1 Satyr Wayfinder\n1 World Shaper\n1 Ramunap Excavator\n1 Victimize\n1 Living Death\n1 Animate Dead\n1 Reanimate\n1 Buried Alive\n1 Entomb\n1 Demonic Tutor\n1 Diabolic Intent\n1 Assassin's Trophy\n1 Putrefy\n1 Beast Within\n1 Toxic Deluge\n1 Heroic Intervention\n1 Sylvan Library\n1 Birthing Pod\n1 Command Tower\n1 Overgrown Tomb\n1 Verdant Catacombs\n1 Woodland Cemetery\n1 Llanowar Wastes\n1 Undergrowth Stadium\n1 Darkbore Pathway // Slitherbore Pathway\n1 Bojuka Bog\n1 Myriad Landscape\n1 Twilight Mire\n1 Golgari Rot Farm\n1 Nurturing Peatland\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Swamp\n1 Forest\n1 Forest\n1 Forest\n1 Forest\n1 Forest\n1 Forest\n1 Forest\n1 Forest\n1 Forest\n1 Forest"],["Urza","Commanders\n1 Urza, Lord High Artificer\nMainboard\n1 Force of Will\n1 Fierce Guardianship\n1 Force of Negation\n1 Pact of Negation\n1 Mental Misstep\n1 Flusterstorm\n1 Swan Song\n1 An Offer You Can't Refuse\n1 Mana Drain\n1 Spell Pierce\n1 Mindbreak Trap\n1 Mystic Remora\n1 Rhystic Study\n1 Mystical Tutor\n1 Gitaxian Probe\n1 Brainstorm\n1 Ponder\n1 Cyclonic Rift\n1 Chain of Vapor\n1 Sol Ring\n1 Mana Vault\n1 Chrome Mox\n1 Mox Diamond\n1 Mox Amber\n1 Lotus Petal\n1 Arcane Signet\n1 Fellwar Stone\n1 Mox Opal\n1 Grim Monolith\n1 Basalt Monolith\n1 Lion's Eye Diamond\n1 Isochron Scepter\n1 Dramatic Reversal\n1 Power Artifact\n1 Rings of Brighthearth\n1 Sensei's Divining Top\n1 Aetherflux Reservoir\n1 Winter Orb\n1 Static Orb\n1 Trinisphere\n1 Sphere of Resistance\n1 Cursed Totem\n1 Grafdigger's Cage\n1 The One Ring\n1 Transmute Artifact\n1 Reshape\n1 Whir of Invention\n1 Fabricate\n1 Tezzeret the Seeker\n1 Trinket Mage\n1 Tribute Mage\n1 Trophy Mage\n1 Spellseeker\n1 Emry, Lurker of the Loch\n1 Sai, Master Thopterist\n1 Etherium Sculptor\n1 Foundry Inspector\n1 Phyrexian Metamorph\n1 Thassa's Oracle\n1 Scroll Rack\n1 Mystic Forge\n1 Paradoxical Outcome\n1 Intuition\n1 Narset, Parter of Veils\n1 Windfall\n1 Copy Artifact\n1 Voltaic Key\n1 Manifold Key\n1 Mishra's Bauble\n1 Everflowing Chalice\n1 Ancient Tomb\n1 Gemstone Caverns\n1 Mishra's Workshop\n1 Urza's Saga\n1 Otawara, Soaring City\n1 Seat of the Synod\n1 Darksteel Citadel\n1 Flooded Strand\n1 Polluted Delta\n1 Misty Rainforest\n1 Scalding Tarn\n1 Cephalid Coliseum\n1 Inventors' Fair\n1 Command Beacon\n1 Academy Ruins\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island\n1 Island"]],$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=(t,p={},...c)=>{const e=document.createElement(t);for(const [k,v] of Object.entries(p))k in e?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!==""&&x!=null));return e};
+const it=(x,n=1)=>x.toLocaleString("it-IT",{minimumFractionDigits:n,maximumFractionDigits:n}),eur=x=>x?x.toLocaleString("it-IT",{style:"currency",currency:"EUR"}):"–",pc=x=>Math.round(x*100)+"%",tn=x=>x>15?"oltre 15":String(x),corto=n=>n.split(" // ")[0],somma=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const url=c=>c.i?`https://cards.scryfall.io/normal/front/${c.i[0]}/${c.i[1]}/${c.i}.jpg`:"";
+const mem={leggi(k,d){try{return{...d,...JSON.parse(localStorage.getItem(k)||"{}")}}catch{return d}},scrivi(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+/* tema */
+const T=mem.leggi("tema",{t:matchMedia("(prefers-color-scheme:dark)").matches?"scuro":"chiaro"}),tema=()=>{document.documentElement.dataset.tema=T.t;$("#tema").textContent=T.t=="scuro"?"Tema chiaro":"Tema scuro"};$("#tema").onclick=()=>{T.t=T.t=="scuro"?"chiaro":"scuro";mem.scrivi("tema",T);tema()};tema();
+/* stato */
+let M=null,scheda="mazzo",VIS=[];const VUOTO=()=>({q:"",tipi:new Set,col:new Set,mv:new Set,pr:"",gc:new Set,cb:false});let F=VUOTO();const V=mem.leggi("vista",{v:"img",g:"tipo",o:"mv"});
+const TIPI=[["Creature","creature"],["Planeswalker","planeswalker"],["Istantanei","instant"],["Stregonerie","sorcery"],["Artefatti","artifact"],["Incantesimi","enchantment"],["Battaglie","battle"],["Terre","land"]];
+const tipo=c=>c.ty.includes("land")?"Terre":(TIPI.find(t=>c.ty.includes(t[1]))||["Altro"])[0],eTipo=(c,t)=>t=="Terre"?c.ty.includes("land"):c.ty.includes(TIPI.find(x=>x[0]==t)[1])&&!(c.ty.includes("land"));
+const COL=[["W","Bianco"],["U","Blu"],["B","Nero"],["R","Rosso"],["G","Verde"],["C","Incolore"]],PR={"":["Qualsiasi prezzo",()=>true],a:["Sotto 1 €",c=>c.p&&c.p<1],b:["Da 1 a 5 €",c=>c.p>=1&&c.p<5],c:["Da 5 a 20 €",c=>c.p>=5&&c.p<20],d:["20 € o più",c=>c.p>=20]};
+const ORD={mv:["Valore di mana",(a,b)=>a.ty.includes("land")-b.ty.includes("land")||a.mv-b.mv],nome:["Nome",()=>0],prezzo:["Prezzo, dal più caro",(a,b)=>b.p-a.p],pop:["Più giocate",(a,b)=>(a.r||1e9)-(b.r||1e9)]};
+const FUN=["Piano del mazzo","Mana","Pescata","Ricerca nel mazzo","Risposte","Blocco degli avversari","Terre"];
+const colore=c=>c.ty.includes("land")?"Terre":!c.co?"Incolore":c.co.length>1?"Multicolore":COL.find(x=>x[0]==c.co)[1];
+// Categorie ufficiali dei Game Changers: nome, classe del colore, nome inglese di Wizards, spiegazione
+const GC={mana:["Fast Mana","gm","Permanent Fast Mana","Permanenti che ti danno più mana del normale."],tutor:["Tutor","gt","Tutors","Cerca carte nel mazzo e lo rende più costante."],risorse:["GC","gr","Resource Advantage","Dà un vantaggio enorme in carte o mana, subito o col tempo."],disturbo:["Tax","gd","Disruption","Impedisce agli altri di giocare, o rende difficile fermarti."],combo:["Pezzo di combo","gk","Combo Pieces","Serve soprattutto a completare una combo."],altro:["Game Changer","ga","",""]};
+const GR={combo:["Combo",()=>"",[]],gc:["Categoria di Game Changer",c=>c.gc?GC[c.gc][0]:"Altre carte",[...Object.values(GC).map(x=>x[0]),"Altre carte"]],tipo:["Tipo",tipo,TIPI.map(t=>t[0])],mv:["Valore di mana",c=>c.ty.includes("land")?"Terre":c.mv>=7?"Valore di mana 7 o più":"Valore di mana "+c.mv,[...[0,1,2,3,4,5,6].map(n=>"Valore di mana "+n),"Valore di mana 7 o più","Terre"]],colore:["Colore",colore,["Bianco","Blu","Nero","Rosso","Verde","Multicolore","Incolore","Terre"]],fun:["Funzione",c=>c.f,FUN],no:["Nessun gruppo",()=>"Tutte le carte",["Tutte le carte"]]};
+const ord=(a,b)=>ORD[V.o][1](a,b)||a.n.localeCompare(b.n);
+const passa=(c,senza)=>(!F.q||(c.n+" "+c.tl).toLowerCase().includes(F.q.toLowerCase()))&&(!F.tipi.size||[...F.tipi].some(t=>eTipo(c,t)))&&(!F.col.size||[...F.col].some(x=>x=="C"?!c.co&&!c.ty.includes("land"):c.co.includes(x)))&&(senza=="mv"||!F.mv.size||!c.ty.includes("land")&&F.mv.has(Math.min(7,Math.floor(c.mv))))&&PR[F.pr][1](c)&&(!F.gc.size||F.gc.has(c.gc))&&(!F.cb||c.cb);
+const attivi=()=>F.q||F.tipi.size||F.col.size||F.mv.size||F.pr||F.gc.size||F.cb;
+const pip=k=>E("span",{className:"pip","aria-label":"Costo "+(k||"nessuno").replace(/[{}]/g," ")},...[...k.matchAll(/\{([^}]+)\}/g)].map(([,s])=>{const l=(s.match(/[WUBRG]/)||[""])[0];const x=s.replace("/P","").replace("/","").slice(0,2);return E("i",{className:l,"aria-hidden":"true",style:x.length>1&&/[A-Z]/.test(x)?"font-size:8px":""},x)}));
+const foto=(c,o={})=>{const i=c.i?E("img",{src:url(c),alt:corto(c.n),loading:"lazy",decoding:"async"}):E("span",{className:"no"},corto(c.n)),b=E("button",{className:"k"+(c.gc?" "+GC[c.gc][1]:""),type:"button",onclick:()=>apri(c)},i);if(c.q>1)b.append(E("em",{className:"x"},"×"+c.q));if(o.pr&&c.p)b.append(E("em",{className:"eu"},eur(c.p)));if(c.gc&&o.gc)b.append(E("span",{className:"gcc",title:"Game Changer: "+GC[c.gc][2]},GC[c.gc][0]));else if(c.gc)b.title="Game Changer: "+GC[c.gc][0];return b};
+const segno=c=>c.gc?E("span",{className:"tag gcn "+GC[c.gc][1],title:"Game Changer: "+GC[c.gc][2]},GC[c.gc][0]):"";
+/* anteprima */
+const ANT=$("#ant"),sposta=e=>{const x=e.clientX+20+240>innerWidth?e.clientX-260:e.clientX+20,y=Math.min(innerHeight-344,Math.max(8,e.clientY-120));ANT.style.left=x+"px";ANT.style.top=y+"px"};
+const conAnt=(el,c)=>{if(c.i&&matchMedia("(hover:hover)").matches){el.onmouseenter=e=>{ANT.src=url(c);ANT.hidden=false;sposta(e)};el.onmousemove=sposta;el.onmouseleave=()=>ANT.hidden=true}return el};
+/* dettaglio */
+function apri(c){ANT.hidden=true;const i=VIS.indexOf(c),d=$("#dlg"),r=(a,b)=>E("div",{},E("dt",{},a),E("dd",{},b)),dentro=M.combo.filter(k=>k.c.includes(c.n)).slice(0,3),v=(k,t)=>{const b=E("button",{className:"btn",onclick:()=>apri(VIS[i+k])},t);b.disabled=i<0||!VIS[i+k];return b};
+ d.replaceChildren(E("div",{className:"det"},c.i?E("img",{src:url(c),alt:corto(c.n)}):E("div"),E("div",{},E("h2",{},corto(c.n)),E("p",{className:"muted"},c.tl),E("dl",{className:"fatti"},r("Costo",c.k?pip(c.k):"–"),r("Valore di mana",String(c.mv)),r("Prezzo più basso",eur(c.p)),r("Popolarità in Commander",c.r?"n. "+c.r.toLocaleString("it-IT"):"–"),r("Funzione nel mazzo",c.f),r("Combo in cui compare",String(c.cb))),c.gc?E("p",{},E("span",{className:"gct "+GC[c.gc][1]},`Game Changer: ${GC[c.gc][0]}`),E("span",{className:"muted"},`${GC[c.gc][3]}${GC[c.gc][2]?` Categoria ufficiale: ${GC[c.gc][2]}.`:""}`)):"",c.ok?"":E("p",{className:"muted"},"Il simulatore non sa ancora usare questa carta."),...dentro.map(k=>E("p",{className:"s12 muted",style:"margin-top:8px"},k.c.map(corto).join(" + "))),E("div",{className:"dn"},v(-1,"← Precedente"),v(1,"Successiva →"),E("a",{className:"btn g",href:"https://scryfall.com/search?q="+encodeURIComponent('!"'+corto(c.n)+'"'),target:"_blank",rel:"noopener",style:"text-decoration:none"},"Scryfall"),E("button",{className:"btn g",onclick:()=>d.close()},"Chiudi")))));if(!d.open)d.showModal()}
+$("#dlg").onclick=e=>{if(e.target.id=="dlg")e.target.close()};$("#dlg").onkeydown=e=>{const k={ArrowRight:"Successiva →",ArrowLeft:"← Precedente"}[e.key];if(k){e.preventDefault();$$("#dlg .btn").find(b=>b.textContent==k)?.click()}};
+/* vista del mazzo */
+function corpo(){const L=M.carte.filter(c=>passa(c)).sort(ord),tot=somma(L,c=>c.q),[,fn,seq]=GR[V.g],cmd=V.v=="txt"?L.filter(c=>c.cmd):[],gr=new Map;if(cmd.length)gr.set("Comandante",cmd);
+ for(const s of seq){const g=L.filter(c=>!cmd.includes(c)&&fn(c)==s).sort((a,b)=>b.cmd-a.cmd);if(g.length)gr.set(s,g)}const altri=L.filter(c=>!cmd.includes(c)&&!seq.includes(fn(c)));if(altri.length)gr.set("Altro",altri);if(V.g=="combo"&&V.v!="tab"){gr.clear();const N=new Map(L.map(c=>[c.n,c]));for(const k of M.combo.slice(0,60)){const g=k.c.map(n=>N.get(n)).filter(Boolean);if(g.length&&(!attivi()||g.length==k.c.length))gr.set(k.c.map(corto).join(" + "),g)}}VIS=V.v=="tab"?L:[...new Set([...gr.values()].flat())];
+ const eu=somma(L,c=>c.q*c.p),h=(t,g)=>E("h3",{className:V.g=="gc"&&g[0].gc?"punto "+GC[g[0].gc][1]:""},t+" ",E("span",{},String(somma(g,c=>c.q)))),o={gc:true,pr:V.o=="prezzo"};$("#conto").textContent=`${tot} di ${somma(M.carte,c=>c.q)} carte · ${it(eu,0)} €`;$("#pul").hidden=!attivi();
+ const B=$("#corpo");if(V.g=="combo"&&V.v!="tab")$("#conto").textContent=`${gr.size} combo · ${VIS.length} carte diverse`;if(!L.length||!gr.size&&V.v!="tab"){B.className="";B.replaceChildren(E("p",{className:"vuoto"},V.g=="combo"&&!M.combo.length?"Nessuna combo nota che vinca in questo mazzo.":V.g=="combo"&&L.length?"Nessuna combo intera corrisponde a questi filtri.":"Nessuna carta del mazzo corrisponde a questi filtri."));return}
+ if(V.v=="tab"){B.className="tw";const th=(t,k,d)=>{const x=E("th",{className:d?"d":""},k?E("button",{onclick(){V.o=k;agg()}},t):t);if(V.o==k)x.setAttribute("aria-sort",k=="prezzo"?"descending":"ascending");return x};
+  B.replaceChildren(E("table",{},E("thead",{},E("tr",{},th("Q.tà",null,1),th("Carta","nome"),th("Tipo"),th("Costo"),th("Valore di mana","mv",1),th("Prezzo","prezzo",1),th("Popolarità","pop",1))),E("tbody",{},...L.map(c=>E("tr",{},E("td",{className:"d muted"},String(c.q)),E("td",{},conAnt(E("button",{className:"lk",onclick:()=>apri(c)},corto(c.n)),c),segno(c)),E("td",{className:"muted"},c.tl),E("td",{},c.k?pip(c.k):"–"),E("td",{className:"d"},c.ty.includes("land")?"–":String(c.mv)),E("td",{className:"d"},eur(c.p)),E("td",{className:"d muted"},c.r?c.r.toLocaleString("it-IT"):"–"))))));return}
+ B.className=V.v=="pile"?"pile":V.v=="txt"?"txt":"";
+ B.replaceChildren(...[...gr].map(([t,g])=>E("section",{className:"grp"+(g.length>24?" lungo":"")},h(t,g),V.v=="img"?E("div",{className:"im"},...g.map(c=>foto(c,o))):V.v=="pile"?E("ul",{className:"pila"},...g.map(c=>E("li",{},foto(c)))):E("div",{},...g.map(c=>conAnt(E("button",{className:"r",onclick:()=>apri(c)},E("span",{className:"q"},String(c.q)),E("span",{className:"n"},corto(c.n)),segno(c),V.o=="prezzo"?E("span",{className:"e"},eur(c.p)):c.k?pip(c.k):""),c))))))}
+function curva(){const L=M.carte.filter(c=>!c.ty.includes("land")&&passa(c,"mv")),n=[0,1,2,3,4,5,6,7].map(k=>somma(L.filter(c=>Math.min(7,Math.floor(c.mv))==k),c=>c.q)),mx=Math.max(1,...n);
+ $("#curva").replaceChildren(...n.map((x,k)=>E("button",{type:"button","aria-pressed":String(F.mv.has(k)),"aria-label":`Valore di mana ${k==7?"7 o più":k}: ${x} carte`,onclick(){F.mv.has(k)?F.mv.delete(k):F.mv.add(k);agg("#curva",k)}},E("span",{className:"s12 muted"},String(x)),E("u",{style:`height:${Math.round(x/mx*66)}px`}),E("span",{className:"s12 muted mv"},k==7?"7+":String(k)))))}
+const chip=(t,n,on,f)=>E("button",{className:"chip",type:"button","aria-pressed":String(on),onclick:f},t,n!=null?E("span",{},String(n)):"");
+function filtri(){const q=f=>somma(M.carte.filter(f),c=>c.q),alt=(s,k,id,i)=>()=>{s.has(k)?s.delete(k):s.add(k);agg(id,i)};
+ $("#ftipi").replaceChildren(E("span",{className:"et"},"Tipo"),...TIPI.filter(t=>q(c=>eTipo(c,t[0]))).map(([t],i)=>chip(t,q(c=>eTipo(c,t)),F.tipi.has(t),alt(F.tipi,t,"#ftipi",i))));
+ $("#fcol").replaceChildren(E("span",{className:"et"},"Colore"),...COL.filter(([k])=>q(c=>k=="C"?!c.co&&!c.ty.includes("land"):c.co.includes(k))).map(([k,t],i)=>chip(t,q(c=>k=="C"?!c.co&&!c.ty.includes("land"):c.co.includes(k)),F.col.has(k),alt(F.col,k,"#fcol",i))));
+ const b=q(c=>c.cb),n=[],gg=Object.keys(GC).filter(k=>q(c=>c.gc==k));$("#fgc").hidden=!gg.length;$("#fgc").replaceChildren(E("span",{className:"et"},"Game Changer"),...gg.map((k,i)=>{const x=chip(GC[k][0],q(c=>c.gc==k),F.gc.has(k),alt(F.gc,k,"#fgc",i));x.classList.add("punto",GC[k][1]);x.title="Game Changers: "+GC[k][2];return x}));if(b)n.push(["Pezzi di combo",b,"cb"]);$("#fsp").replaceChildren(E("span",{className:"et"},"Altro"),E("select",{"aria-label":"Prezzo",onchange(e){F.pr=e.target.value;agg("#fsp select")}},...Object.entries(PR).map(([k,[t]])=>E("option",{value:k,selected:k==F.pr},t))),...n.map(([t,x,k],i)=>chip(t,x,F[k],()=>{F[k]=!F[k];agg("#fsp",i)})))}
+function agg(id,i){mem.scrivi("vista",V);curva();filtri();$$(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v==V.v)));$("#sg").disabled=V.v=="tab";$("#so").value=V.o;$("#sg").value=V.g;corpo();if(id){const x=i==null?$(id):$$(id+" button")[i];x?.focus()}}
+const tipoCombo=k=>{const e=(k.x||[])[4]||[];return k.t=="engine"&&e.some(x=>/^lock$/i.test(x))?"Blocca gli avversari: la vittoria arriva poco dopo":k.t=="engine"&&e.some(x=>/opponent.s library|mill for target/i.test(x))?"Svuota il mazzo di un avversario":TIPO[k.t]};
+// Versione pubblica: i passaggi delle combo stanno in file da FILE.p combo l'uno, scaricati solo quando si guardano
+const pezzi=new Map,pezzo=i=>{if(!pezzi.has(i)){const p=fetch(FILE.d+"t"+i+".gz").then(async r=>{if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();return JSON.parse(new Uint8Array(b)[0]===31?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(b))});p.catch(()=>pezzi.delete(i));pezzi.set(i,p)}return pezzi.get(i)};
+const mancano=ks=>FILE?ks.filter(k=>!k.x&&k.n!=null&&!k.ko):[],prendi=(ks,poi)=>{const o=M;Promise.all(ks.map(async k=>{try{k.x=(await pezzo(Math.floor(k.n/FILE.p)))[k.n%FILE.p]}catch{k.ko=true}})).then(()=>{if(M===o)poi()})};
+function anteprimaCombo(){const N=new Map(M.carte.map(c=>[c.n,c])),n=M.combo.length,mn=mancano(M.combo.slice(0,3));if(mn.length)prendi(mn,()=>$(".cbm")?.replaceWith(anteprimaCombo()));if(!n)return E("section",{className:"cbm"},E("h2",{className:"sh"},"Combo del mazzo"),E("p",{className:"muted"},"Nessuna combo nota che vinca in questo mazzo."));
+ return E("section",{className:"cbm"},E("div",{className:"cbt"},E("h2",{className:"sh"},"Combo del mazzo ",E("span",{className:"muted"},String(n))),E("button",{className:"vedi",type:"button",onclick(){vai("combo");$("#ris").scrollIntoView({block:"start"})}},n>3?`Vedi tutte e ${n}`:"Vedi i passaggi")),
+  E("div",{className:"cbl"},...M.combo.slice(0,3).map((k,i)=>E("button",{type:"button",className:"cbr",onclick(){vai("combo");$$("#pan .cb")[i]?.scrollIntoView({block:"start"})}},E("span",{className:"mini","aria-hidden":"true"},...k.c.map(x=>N.get(x)).filter(Boolean).slice(0,5).map(c=>c.i?E("img",{src:url(c),alt:"",loading:"lazy"}):E("span",{}))),E("span",{},E("strong",{},k.c.map(corto).join(" + ")),E("span",{className:"muted"},tipoCombo(k)))))))}
+function mazzo(){const sel=(id,l,o,v,f)=>E("label",{},l,E("select",{id,onchange(e){f(e.target.value);agg("#"+id)}},...Object.entries(o).map(([k,[t]])=>E("option",{value:k,selected:k==v},t))));
+ $("#pan").replaceChildren(E("div",{className:"quadro"},E("div",{},E("h2",{className:"sh"},"Curva di mana"),E("div",{className:"curva",id:"curva",role:"group","aria-label":"Filtra per valore di mana"})),E("details",{className:"fil",open:!matchMedia("(max-width:860px)").matches},E("summary",{},"Filtri"),E("div",{className:"riga",id:"ftipi"}),E("div",{className:"riga",id:"fcol"}),E("div",{className:"riga",id:"fgc"}),E("div",{className:"riga",id:"fsp"}))),anteprimaCombo(),
+  E("div",{className:"str"},E("div",{className:"seg",role:"group","aria-label":"Vista"},...[["img","Immagini"],["pile","Pile"],["txt","Solo testo"],["tab","Tabella"]].map(([k,t])=>{const b=E("button",{type:"button",onclick(){V.v=k;agg()}},t);b.dataset.v=k;return b})),sel("sg","Raggruppa",GR,V.g,v=>V.g=v),sel("so","Ordina",ORD,V.o,v=>V.o=v),E("input",{className:"cerca",type:"search",placeholder:"Nome o tipo in inglese","aria-label":"Cerca nel mazzo",value:F.q,oninput(e){F.q=e.target.value;curva();corpo()}}),E("span",{className:"sp"}),E("span",{className:"muted",id:"conto","aria-live":"polite"}),E("button",{className:"btn g",id:"pul",onclick(){F=VUOTO();$(".cerca").value="";agg()}},"Togli filtri")),E("div",{id:"corpo"}));agg()}
+/* analisi */
+const FR={"velocità":["Chiude prima","Chiude più tardi"],"risposte pronte":["Ha più spesso una risposta pronta","Ha meno spesso una risposta pronta"],"costo medio":["Ha carte più economiche","Ha carte più costose"],"costo per lentezza":["Le carte costose non lo rallentano","È lento per quanto costano le carte"],"mana veloce":["Ha più mana veloce","Ha meno mana veloce"],"tutor utili":["Ha più ricerche per trovare le combo","Ha meno ricerche per trovare le combo"],"combo":["Ha più combo dirette","Ha meno combo dirette"],"rallentamento da tax":["Rallenta di più gli avversari con le carte di blocco","Rallenta meno gli avversari con le carte di blocco"]};
+function analisi(){const o=M,ign=o.carte.filter(c=>!c.ok),k=(b,t)=>E("div",{},E("b",{},b),E("span",{className:"muted"},t)),fr=o.diff.filter(d=>FR[d.f]&&Math.abs(d.d)>=.12).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)),li=(g,s)=>g.length?E("ul",{},...g.slice(0,5).map(d=>E("li",{},FR[d.f][s]))):E("p",{className:"muted"},"Niente che spicchi."),bl=[...o.err,...o.warn.map(w=>w[0].toUpperCase()+w.slice(1)+".")];
+ $("#pan").replaceChildren(E("h2",{className:"sh"},"Come si comporta in partita"),E("div",{className:"kpi"},k("Turno "+tn(o.med),`chiusura tipica giocando da solo, di solito ${tn(o.a)}–${tn(o.z)}`),k(pc(o.t7),"partite chiuse entro il turno 7"),k(pc(o.k),"partite vinte con una combo"),k(it(Math.max(0,o.rit)),`turni di ritardo agli avversari${o.tax>=.1?`, ${it(o.tax)} con le carte di blocco`:""}`),k(pc(o.pr),"turni 2-7 con una risposta pronta")),
+  E("div",{className:"due"},E("section",{},E("h2",{},`Punti forti tra i bracket ${o.b}`),li(fr.filter(d=>d.d>0),0)),E("section",{},E("h2",{},`Punti deboli tra i bracket ${o.b}`),li(fr.filter(d=>d.d<0),1)),E("section",{},E("h2",{},"Regole ufficiali"),E("p",{},`Bracket minimo: ${o.min}. `,o.why.length?o.why.join("; ")+".":"Nessun Game Changer."),E("p",{className:"riga",style:"margin-top:8px;gap:4px 16px"},...Object.keys(GC).map(k=>[k,somma(o.carte.filter(c=>c.gc==k),c=>c.q)]).filter(x=>x[1]).map(([k,n])=>E("span",{className:"gct "+GC[k][1],style:"margin:0"},`${GC[k][0]}: ${n}`))),o.min>o.b?E("p",{className:"warn"},`Per forza gioca come un ${o.b}, ma va dichiarato almeno ${o.min}.`):""),E("section",{},E("h2",{},"Da controllare"),bl.length?E("ul",{},...bl.map(x=>E("li",{},x))):E("p",{className:"muted"},"Niente da segnalare.")),E("section",{style:"grid-column:1/-1"},E("h2",{},"Carte che il simulatore ignora"),ign.length?E("p",{className:"muted"},"Contano solo per costo e forza: se sono il cuore del mazzo, la stima è probabilmente bassa."):E("p",{className:"muted"},"Nessuna: usa almeno un effetto di ogni carta."),ign.length?E("p",{},ign.map(c=>corto(c.n)).join(", ")+"."):"")))}
+const TIPO={win:"Vince la partita",combat:"Vince attaccando",engine:"Motore infinito: serve uno sbocco o un turno in più",pay:"Ciclo che vince con una carta che toglie vita",loop:"Blocco o ciclo senza vittoria"};let quante=6;
+function unaCombo(k,N){const [id,passi,cond,mana,esiti]=k.x||[],righe=(passi||"").split("\n").map(x=>x.trim()).filter(Boolean),r=(a,b)=>E("div",{},E("dt",{},a),E("dd",{},b));
+ return E("section",{className:"cb"},E("h2",{},k.c.map(corto).join(" + ")),E("p",{className:"muted"},tipoCombo(k)),E("div",{className:"cs"},...k.c.map(n=>N.get(n)).filter(Boolean).map(c=>foto(c))),
+  E("dl",{},mana?r("Mana richiesto",/^(\{[^}]+\})+$/.test(mana)?pip(mana):mana):"",cond?r("Condizioni",cond.split("\n").map(x=>x.trim().replace(/\.$/,"")).join("; ")):"",esiti?.length?r("Risultato",esiti.join(", ")):""),
+  righe.length>1?E("ol",{},...righe.map(x=>E("li",{},x))):righe.length?E("p",{style:"margin-top:10px"},righe[0]):"",
+  k.ko?E("p",{className:"fonte muted"},"Passaggi non scaricati: controlla la connessione e riapri la scheda."):FILE&&!k.x?E("p",{className:"fonte muted"},"Scarico i passaggi…"):"",
+  id?E("p",{className:"fonte"},E("a",{href:"https://commanderspellbook.com/combo/"+encodeURIComponent(id)+"/",target:"_blank",rel:"noopener"},"Apri su Commander Spellbook")):"")}
+function combo(){const N=new Map(M.carte.map(c=>[c.n,c])),mo=M.combo.slice(0,quante);const mn=mancano([...mo,...M.cicli.slice(0,20)]);if(mn.length)prendi(mn,()=>{if(scheda=="combo")combo()});VIS=[...new Set([...mo,...M.cicli].flatMap(k=>k.c))].map(n=>N.get(n)).filter(Boolean);
+ $("#pan").replaceChildren(...(M.combo.length?[E("p",{className:"muted",style:"margin-bottom:18px"},"Passaggi e condizioni di Commander Spellbook, in inglese."),E("div",{className:"cbs"},...mo.map(k=>unaCombo(k,N))),M.combo.length>quante?E("button",{className:"btn",onclick(){quante+=8;combo()}},`Mostra di più (${mo.length} di ${M.combo.length})`):""]:[E("p",{className:"vuoto"},"Nessuna combo nota che vinca in questo mazzo.")]),
+  ...(M.cicli.length?[E("h2",{className:"sotto"},"Cicli che da soli non vincono"),E("p",{className:"muted",style:"margin-bottom:18px"},"Si ripetono, ma nel mazzo non risulta una carta che li trasformi in vittoria. Non contano nel voto."),E("div",{className:"cbs"},...M.cicli.slice(0,20).map(k=>unaCombo(k,N)))]:[]))}
+/* verdetto */
+const NOMI=["Exhibition","Battlecruiser","Clash","High-Power","Unlimited"];
+function mostra(o){M=o;F=VUOTO();quante=6;const d=o.s-o.b,fr=o.s>=4.95?"al massimo della scala":o.s<=1.05?"al minimo della scala":Math.abs(d)<.25?"nel pieno della fascia":d>0&&o.b<5?`verso il ${o.b+1}`:d<0&&o.b>1?`verso il ${o.b-1}`:"nel pieno della fascia",cm=o.carte.filter(c=>c.cmd),dub=[];if(o.bl)dub.push("ha molte carte di blocco, e su questi mazzi l'errore è quasi doppio");if(o.mod<85)dub.push(`il simulatore capisce ${o.mod} carte su 100`);
+ const r=(a,b,c)=>E("div",{},E("dt",{},a),E("dd",{className:c||""},b)),gc=somma(o.carte.filter(c=>c.gc),c=>c.q);
+ $("#side").classList.toggle("due-capi",cm.length>1);$("#side").replaceChildren(E("div",{className:"capo"},...cm.map(c=>foto(c))),E("div",{},E("p",{className:"voto"},E("b",{},it(o.s)),E("span",{className:"muted"},"forza su 5")),E("h2",{},`Bracket ${o.b} ${NOMI[o.b-1]}, ${fr}`),E("div",{className:"scala",role:"img","aria-label":`Forza ${it(o.s)} su una scala da 1 a 5`},E("u",{style:`width:${(o.s-1)/4*100}%`}),...[25,50,75].map(x=>E("s",{style:`left:${x}%`}))),E("div",{className:"nums s12 muted","aria-hidden":"true"},...[1,2,3,4,5].map(n=>E("span",{className:n==o.b?"q":"",style:`left:${(n-1)*25}%`},String(n))))),
+  E("dl",{className:"fatti"},r("Minimo ufficiale",String(o.min),o.min>o.b?"warn":""),r("Game Changers",gc?E("button",{className:"vedi",onclick(){V.g="gc";if(V.v=="tab")V.v="img";F=VUOTO();for(const k in GC)F.gc.add(k);vai("mazzo");$("#ris").scrollIntoView({block:"start"})}},`${gc}, vedi`):"0"),r("Combo trovate",o.nk||o.cicli.length?E("button",{className:"vedi",onclick(){vai("combo");$("#ris").scrollIntoView({block:"start"})}},`${o.nk}, vedi`):"0"),r("Chiude di solito","turno "+tn(o.med)),r("Valore del mazzo",it(somma(o.carte,c=>c.q*c.p),0)+" €"),r("Errore tipico","± "+it(o.e))),
+  E("div",{className:"note s12"},o.min>o.b?E("p",{className:"warn"},`Gioca come un ${o.b}, ma per le regole va dichiarato almeno ${o.min}.`):"",dub.length?E("p",{className:"warn"},"Stima poco affidabile: "+dub.join("; ")+"."):"",...o.err.map(e=>E("p",{className:"warn"},e))));
+ $("#ris").replaceChildren(E("div",{className:"tit"},E("div",{},E("h1",{},o.nome.map(corto).join(" + ")),E("p",{className:"muted"},`${somma(o.carte,c=>c.q)} carte, ${it(somma(o.carte.filter(c=>c.ty.includes("land")),c=>c.q),0)} terre, valore di mana medio ${it(somma(o.carte.filter(c=>!c.ty.includes("land")),c=>c.q*c.mv)/Math.max(1,somma(o.carte.filter(c=>!c.ty.includes("land")),c=>c.q)))}`)),E("button",{className:"btn",id:"copia",title:"Copia le carte mostrate, con i filtri attivi",onclick(e){const b=e.currentTarget,t=VIS.map(c=>`${c.q} ${c.n}`).join("\n");navigator.clipboard?.writeText(t).then(()=>{b.textContent="Copiato";setTimeout(()=>b.textContent="Copia elenco",1500)},()=>prompt("Copia l'elenco:",t))}},"Copia elenco")),E("div",{className:"tabs",role:"tablist"},...[["mazzo","Mazzo"],["analisi","Analisi"],["combo",`Combo ${o.nk}`]].map(([k,t])=>{const b=E("button",{role:"tab",id:"tab-"+k,"aria-controls":"pan",onclick:()=>vai(k)},t);return b})),E("div",{id:"pan",role:"tabpanel"}));
+ riempi(o.capi,o.nome[0],o.nome[1]);faccia(true);const h=location.hash.match(/-(analisi|combo|pile|txt|tab|img)$/);if(h&&h[1].length<5&&h[1]!="combo")V.v=h[1];vai(h&&/analisi|combo/.test(h[1])?h[1]:"mazzo");scrollTo(0,0)}
+function vai(k){scheda=k;$$(".tabs button").forEach(b=>{const s=b.id=="tab-"+k;b.setAttribute("aria-selected",String(s));b.tabIndex=s?0:-1});M.combo.concat(M.cicli).forEach(k=>delete k.ko);$("#pan").setAttribute("aria-labelledby","tab-"+k);$("#copia").hidden=k!="mazzo";({mazzo,analisi,combo})[k]()}
+document.addEventListener("keydown",e=>{if(e.target.getAttribute?.("role")!="tab")return;const t=$$(".tabs button"),i=t.indexOf(e.target)+(e.key=="ArrowRight"?1:e.key=="ArrowLeft"?-1:NaN);if(t[i]){t[i].click();t[i].focus()}});
+function faccia(ris){$("#in").hidden=ris;$("#ris").hidden=!ris;$("#side").hidden=!ris;$("#nuova").hidden=!ris;$("#torna").hidden=ris||!M;$("#app").classList.toggle("vuota",!ris)}
+$("#nuova").onclick=()=>{faccia(false);$("#t").focus()};$("#torna").onclick=()=>faccia(true);
+/* ingresso */
+function riempi(capi,a,b){$("#c1").replaceChildren(...capi.map(c=>E("option",{value:c,selected:c==a},corto(c))));$("#c2").replaceChildren(E("option",{value:""},"Nessuno"),...capi.map(c=>E("option",{value:c,selected:c==b},corto(c))));$("#scelta").hidden=!capi.length}
+const W=new Worker(URL.createObjectURL(new Blob([$("#motore").textContent.replaceAll("<\\/","</")],{type:"text/javascript"}))),errore=t=>$("#err").replaceChildren(...(t?[E("p",{className:"err"},t)]:[])),libero=()=>{$("#via").disabled=false;$("#via").textContent="Valuta il mazzo"};
+W.onmessage=({data:m})=>{if(m.pronto){$("#dati")?.remove();libero();const e=ESEMPI[+(location.hash.match(/^#esempio-(\d)/)||[])[1]-1];if(e){$("#t").value=e[1];$("#via").click()}return}if(m.passo){$("#via").textContent=m.passo;return}libero();if(m.scegli)riempi(m.scegli,m.attuale);if(m.ok)mostra(m.ok);else errore(m.errore)};
+W.onerror=e=>{$("#via").textContent="Il motore non è partito";errore("Errore: "+e.message)};
+if(!FILE)W.postMessage({dati:$("#dati").textContent.trim(),testi:$("#testi").textContent.trim()});$("#testi").remove();
+// Versione pubblica: scarica i dati mostrando a che punto e', e lascia riprovare se la rete cade
+async function scarica(){const v=$("#via");v.disabled=true;errore("");if(!self.DecompressionStream){v.textContent="Browser troppo vecchio";errore("Serve un browser più recente: su iPhone almeno iOS 16.4, altrove una versione degli ultimi due anni.");return}
+ try{const r=await fetch(FILE.d+"dati.gz");if(!r.ok)throw 0;const l=r.body.getReader(),p=[];let n=0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);n+=value.length;v.textContent=`Carico le carte, ${Math.min(99,Math.floor(n/FILE.b*100))}%`}
+  const b=await new Blob(p).arrayBuffer();v.textContent="Preparo le carte";W.postMessage({dati:b},[b])}
+ catch{v.textContent="Riprova";v.disabled=false;rete=true;errore("Non riesco a scaricare i dati delle carte. Controlla la connessione e tocca Riprova.")}}
+let rete=false;if(FILE)scarica();
+let ultimo="";$("#via").onclick=()=>{if(rete){rete=false;scarica();return}const testo=$("#t").value;errore("");if(!testo.trim()){errore("Incolla prima la lista del mazzo.");$("#t").focus();return}if(testo!==ultimo){ultimo=testo;$("#scelta").hidden=true}$("#via").disabled=true;$("#via").textContent="Leggo la lista";const v=!$("#scelta").hidden;W.postMessage({testo,c1:v?$("#c1").value:"",c2:v&&$("#c2").value!==$("#c1").value?$("#c2").value:""})};
+$("#es").append(...ESEMPI.map(([n,t])=>E("button",{className:"btn",onclick(){$("#t").value=t;$("#via").disabled||$("#via").click()}},n)));
+</script></body></html>
